@@ -1,0 +1,16 @@
+{
+  "name": "CashPilot — Gestion de trésorerie",
+  "short_name": "CashPilot",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1226",
+  "theme_color": "#16264d",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Nouvelle opération", "url": "/nouvelle-operation" }]
+}

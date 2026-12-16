@@ -1,0 +1,40 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+html, body { @apply bg-slate-50 text-slate-800 dark:bg-navy-950 dark:text-slate-100; font-feature-settings: 'tnum' 1, 'cv11' 1; }
+
+@layer components {
+  .card { @apply rounded-xl border border-slate-200 bg-white shadow-sm dark:border-navy-800 dark:bg-navy-900; }
+  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-navy-500 focus:ring-2 focus:ring-navy-200 disabled:bg-slate-100 dark:border-navy-700 dark:bg-navy-950 dark:focus:ring-navy-700 dark:disabled:bg-navy-900; }
+  .label { @apply mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-primary { @apply btn bg-navy-800 text-white hover:bg-navy-700 dark:bg-navy-600 dark:hover:bg-navy-500; }
+  .btn-gold { @apply btn bg-gold-500 text-navy-950 hover:bg-gold-300; }
+  .btn-success { @apply btn bg-emerald-600 text-white hover:bg-emerald-700; }
+  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700; }
+  .btn-warn { @apply btn bg-orange-500 text-white hover:bg-orange-600; }
+  .btn-ghost { @apply btn text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-navy-800; }
+  .btn-outline { @apply btn border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-navy-700 dark:bg-navy-900 dark:text-slate-200 dark:hover:bg-navy-800; }
+  .btn-sm { @apply px-2.5 py-1.5 text-xs; }
+  .table { @apply w-full text-sm; }
+  .table th { @apply whitespace-nowrap border-b border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:border-navy-800 dark:bg-navy-950/60 dark:text-slate-400; }
+  .table td { @apply border-b border-slate-100 px-3 py-2 align-top dark:border-navy-800/70; }
+  .table tbody tr:hover td { @apply bg-slate-50/70 dark:bg-navy-800/40; }
+  .num { @apply whitespace-nowrap text-right tabular-nums; }
+  .pos { @apply text-emerald-600 dark:text-emerald-500; }
+  .neg { @apply text-red-600 dark:text-red-400; }
+  .warn { @apply text-orange-600 dark:text-orange-400; }
+  .h1 { @apply text-xl font-semibold text-navy-900 dark:text-white; }
+  .muted { @apply text-slate-500 dark:text-slate-400; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
