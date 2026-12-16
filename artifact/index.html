@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CashPilot trésorerie</title>
+<meta name="claude:search" content="CashPilot, gestion de trésorerie en français : caisses, comptes bancaires (TMB, BGFI, Equity BCDC, UBA, Rawbank, Ecobank), USD/CDF/EUR, journal des opérations, prêts et créances, clôture de caisse par coupures, rapports et égalité de contrôle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f3f5f9,#0a1120);--surface:light-dark(#ffffff,#111b30);--surface2:light-dark(#f7f8fb,#16213a);
+  --text:light-dark(#13213f,#e7ecf6);--muted:light-dark(#5d6a85,#9aa7c2);--border:light-dark(#dfe4ee,#26324d);
+  --navy:light-dark(#14234b,#7f9ad6);--navy-solid:#14234b;--emerald:light-dark(#0b8a5f,#34c98f);--red:light-dark(#c83a3a,#f07171);
+  --orange:light-dark(#c96a0c,#f2a04a);--gold:light-dark(#a8862f,#d6b25e);
+  --emerald-bg:light-dark(#e6f5ef,#0f2a22);--red-bg:light-dark(#fbeaea,#311a1d);--orange-bg:light-dark(#fdf1e3,#33240f);--gold-bg:light-dark(#f8f2e2,#2a2414);
+  --r:12px;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);width:100%}
+textarea{min-height:90px}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.btn{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn:hover{border-color:var(--navy)}
+.btn-primary{background:var(--navy-solid);color:#fff;border-color:var(--navy-solid)}
+:root[data-theme=dark] .btn-primary,.dark .btn-primary{background:#2c4a8a;border-color:#2c4a8a}
+.btn-ok{background:var(--emerald);color:#fff;border-color:transparent}
+.btn-danger{color:var(--red);border-color:var(--red)}
+.btn-sm{min-height:36px;padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+header{position:sticky;top:0;z-index:20;background:var(--navy-solid);color:#fff}
+.hbar{display:flex;align-items:center;gap:10px;padding:10px 16px;max-width:1240px;margin:0 auto}
+.brand{font-weight:700;font-size:18px;letter-spacing:.2px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand i{width:10px;height:10px;border-radius:50%;background:#d6b25e;display:inline-block}
+.hbar .sp{flex:1}
+.hbar .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+.hbar .btn-new{background:#0f9d6e;border-color:#0f9d6e}
+.wsel{width:auto;min-height:40px;background:rgba(255,255,255,.08);color:#fff;border-color:rgba(255,255,255,.3);max-width:42vw}
+.wsel option{color:#13213f}
+nav{background:var(--surface);border-bottom:1px solid var(--border)}
+nav .in{display:flex;gap:2px;overflow-x:auto;max-width:1240px;margin:0 auto;padding:0 8px}
+nav button{border:0;background:none;padding:12px 12px;min-height:44px;cursor:pointer;color:var(--muted);font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav button.on{color:var(--text);border-bottom-color:var(--gold)}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 90px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.kpi{text-align:left;cursor:pointer;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:12px 14px;min-height:88px}
+.kpi:hover{border-color:var(--navy)}
+.kpi .l{font-size:12.5px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:20px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .n{font-size:12px;color:var(--muted)}
+.pos{color:var(--emerald)}.neg{color:var(--red)}.warn{color:var(--orange)}.gold{color:var(--gold)}
+.two{grid-template-columns:1fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.two,.three{grid-template-columns:1fr}}
+.eq{border-left:4px solid var(--gold);background:var(--gold-bg)}
+.eq .big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;word-break:break-word}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--emerald-bg);color:var(--emerald)}.b-red{background:var(--red-bg);color:var(--red)}
+.b-warn{background:var(--orange-bg);color:var(--orange)}.b-gold{background:var(--gold-bg);color:var(--gold)}
+.b-mut{background:var(--surface2);color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+td.r,th.r{text-align:right}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--surface2)}
+tr.cancel td{text-decoration:line-through;color:var(--muted)}
+@media(max-width:700px){
+ table.stack thead{display:none}
+ table.stack tr{display:block;border:1px solid var(--border);border-radius:10px;margin-bottom:10px;padding:6px 10px;background:var(--surface)}
+ table.stack td{display:flex;justify-content:space-between;gap:10px;border:0;padding:5px 0;text-align:right}
+ table.stack td::before{content:attr(data-l);color:var(--muted);font-size:12.5px;font-weight:600;text-align:left}
+ .hbar .hide-s{display:none}
+}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 180px}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.form .full{grid-column:1/-1}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:8px;align-items:center;font-size:13.5px}
+.bar .t{height:14px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:4px}
+.legend{display:flex;gap:14px;font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.banner{padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:14px}
+.banner.red{background:var(--red-bg);color:var(--red)}.banner.gold{background:var(--gold-bg);color:var(--text);border:1px solid var(--gold)}
+.banner.orange{background:var(--orange-bg);color:var(--text);border:1px solid var(--orange)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.modal-bg{position:fixed;inset:0;background:rgba(5,10,25,.55);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;overflow:auto}
+.modal{background:var(--surface);border-radius:14px;max-width:640px;width:100%;padding:18px;border:1px solid var(--border)}
+.modal h2{margin-bottom:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0}
+dl.kv dt{color:var(--muted);font-size:13px}dl.kv dd{margin:0;font-weight:500}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+pre.rep{white-space:pre-wrap;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px;max-height:520px;overflow:auto;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy-solid);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw}
+.fab{display:none}
+@media(max-width:700px){.fab{display:flex;position:fixed;right:16px;bottom:18px;z-index:30;border-radius:999px;min-height:54px;padding:0 20px;background:#0f9d6e;color:#fff;border:0;box-shadow:0 6px 18px rgba(0,0,0,.3)}}
+.denoms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.denoms div{display:flex;align-items:center;gap:6px}.denoms span{min-width:64px;font-weight:600;text-align:right}
+.status{font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs2 .btn.on{background:var(--navy-solid);color:#fff}
+</style>
+</head>
+<body>
+<header><div class="hbar">
+  <div class="brand"><i></i>CashPilot</div>
+  <select class="wsel" id="ws" aria-label="Espace de travail"><option value="reel">Espace réel</option><option value="demo">Démonstration</option></select>
+  <div class="sp"></div>
+  <button class="btn btn-sm" id="mask" title="Masquer ou afficher les montants" aria-pressed="false">Masquer montants</button>
+  <button class="btn btn-sm hide-s" id="theme" title="Changer de thème">Thème</button>
+  <button class="btn btn-new hide-s" id="newop">+ Nouvelle opération</button>
+</div></header>
+<nav><div class="in" id="nav"></div></nav>
+<main id="main"><p class="empty">Chargement…</p></main>
+<button class="btn fab" id="fab">+ Nouvelle opération</button>
+<div id="modal"></div>
+<script>
+"use strict";
+/* ============ Référentiels ============ */
+const OPS=[
+ ['reception_fonds','Réception de fonds','in'],['approvisionnement','Approvisionnement de caisse','in'],
+ ['remboursement_recu','Remboursement reçu (prêt accordé)','in','repay_out'],['emprunt_recu','Emprunt reçu (crée une dette)','in','loan_in'],
+ ['restitution_fonds','Restitution de fonds','in'],['excedent','Excédent de caisse','in'],['autre_encaissement','Autres encaissements','in'],
+ ['depense_personnelle','Dépense personnelle','out'],['depense_professionnelle','Dépense professionnelle','out'],['transfert_tiers','Transfert à un tiers','out'],
+ ['don','Don','out'],['contribution','Contribution','out'],['pret_accorde','Prêt accordé (crée une créance)','out','loan_out'],
+ ['remboursement_effectue','Remboursement effectué','out','repay_in'],['frais_mission','Frais de mission','out'],['frais_medicaux','Frais médicaux','out'],
+ ['frais_scolaires','Frais scolaires et universitaires','out'],['charges_menage','Charges du ménage','out'],['ration','Ration alimentaire','out'],
+ ['courses_maison','Courses pour la maison','out'],['frais_protocolaires','Frais protocolaires','out'],['abonnements','Abonnements','out'],
+ ['transport_carburant','Transport et carburant','out'],['autre_decaissement','Autres décaissements','out'],['manquant','Manquant de caisse','out'],
+ ['depot_bancaire','Dépôt bancaire (caisse → banque)','int'],['retrait_bancaire','Retrait bancaire (banque → caisse)','int'],
+ ['transfert_interne','Transfert interne entre comptes','int'],['change_devises','Change de devises','int'],
+];
+const OP=Object.fromEntries(OPS.map(o=>[o[0],{code:o[0],label:o[1],g:o[2],loan:o[3]||null}]));
+const GROUPS={in:'A. Entrées',out:'B. Sorties',int:'C. Mouvements internes'};
+const CURS=['USD','CDF','EUR'];
+const BANKS=['TMB','BGFI Bank','Equity BCDC','UBA','Rawbank','Ecobank'];
+const DENOMS={USD:[100,50,20,10,5,2,1],CDF:[20000,10000,5000,1000,500,200,100,50],EUR:[500,200,100,50,20,10,5]};
+const NAV=[['dash','Tableau de bord'],['new','Nouvelle opération'],['journal','Journal'],['comptes','Caisses et banques'],['prets','Prêts et créances'],['cloture','Clôture de caisse'],['rapports','Rapports'],['historique','Historique'],['params','Paramètres']];
+const TODAY=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+const nowLocal=()=>{const d=new Date();return TODAY+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+
+/* ============ Montants : centimes entiers (BigInt) ============ */
+function parseAmt(s){s=String(s??'').replace(/[\s  ]/g,'').replace(',', '.');if(!/^\d+(\.\d{0,2})?$/.test(s))return null;const [i,d='']=s.split('.');return BigInt(i)*100n+BigInt((d+'00').slice(0,2))}
+function fmtC(c,cur){c=BigInt(c);const neg=c<0n;if(neg)c=-c;const i=(c/100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ');const d=c%100n;return (neg?'−':'')+i+(d?','+String(d).padStart(2,'0'):'')+(cur?' '+cur:'')}
+function money(c,cur){return S.mask?'••••••'+(cur?' '+cur:''):fmtC(c,cur)}
+/* arrondi bancaire (au centime pair) pour le change */
+function mulRate(c,rate){const m=String(rate).replace(',','.').match(/^(\d+)(?:\.(\d{1,6}))?$/);if(!m)return null;const dec=(m[2]||'');const num=BigInt(m[1]+dec);const den=10n**BigInt(dec.length);const p=BigInt(c)*num;let q=p/den,r=p%den;if(r*2n>den||(r*2n===den&&q%2n===1n))q+=1n;return q}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fdate=d=>d?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):'';
+const fdt=d=>d?fdate(d)+(d.length>10?' '+d.slice(11,16):''):'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+/* ============ État ============ */
+const S={view:'dash',ws:'reel',mask:false,cur:'USD',period:{from:'',to:''},jf:{},
+ data:{accounts:[],tx:[],closings:[],audit:[]},loaded:{},store:'pending',draft:null,repTab:'synthese'};
+const WS=()=>S.ws;
+const accs=()=>S.data.accounts.filter(a=>a.ws===WS()&&!a.archived);
+const allAccs=()=>S.data.accounts.filter(a=>a.ws===WS());
+const txs=()=>S.data.tx.filter(t=>t.ws===WS());
+const valid=()=>txs().filter(t=>t.status==='valide');
+const accById=id=>S.data.accounts.find(a=>a.id===id);
+const accName=id=>{const a=accById(id);return a?a.name:'—'};
+
+/* ============ Stockage (capacité db, espace privé de l'utilisateur) ============ */
+let db=null,base=null;
+const mem={accounts:new Map(),tx:new Map(),closings:new Map(),audit:new Map()};
+async function initStore(){
+  let timer=setTimeout(()=>{if(S.store==='pending'){S.store='off';render()}},12000);
+  try{
+    const c=window.claude;
+    if(!c||!c.use){S.store='off';clearTimeout(timer);render();return}
+    const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!d||!u){S.store='off';clearTimeout(timer);render();return}
+    const id=await u.id();
+    db=d;base='data/users/'+id+'/lists/';
+    let pending=4;
+    for(const col of ['accounts','tx','closings','audit']){
+      db.collection(base+col).onSnapshot(snap=>{
+        const fromCache=snap.metadata&&snap.metadata.fromCache;
+        S.data[col]=snap.docs.map(x=>({...x.data()}));
+        if(!fromCache&&!S.loaded[col]){S.loaded[col]=true;pending--}
+        if(pending<=0&&S.store!=='on'){S.store='on';clearTimeout(timer)}
+        softRender();
+      },err=>{S.store='err';S.storeErr=String(err&&err.message||err);clearTimeout(timer);render()});
+    }
+  }catch(e){S.store='err';S.storeErr=String(e&&e.message||e);clearTimeout(timer);render()}
+}
+async function put(col,obj){
+  if(db){await db.doc(base+col+'/'+obj.id).set(JSON.parse(JSON.stringify(obj)))}
+  else{const arr=S.data[col];const i=arr.findIndex(x=>x.id===obj.id);if(i>=0)arr[i]=obj;else arr.push(obj);softRender()}
+}
+async function del(col,id){ // réservé à la réinitialisation de l'espace de démonstration
+  if(db)await db.doc(base+col+'/'+id).delete();else{S.data[col]=S.data[col].filter(x=>x.id!==id);softRender()}
+}
+async function audit(action,detail,ref){await put('audit',{id:uid(),ws:WS(),at:new Date().toISOString(),action,detail,ref:ref||null})}
+function canWrite(){return S.store==='on'||S.store==='off'}
+
+/* ============ Moteur comptable ============ */
+// effets d'une opération validée : [compte, delta en centimes, devise]
+function effects(t){
+  const a=BigInt(t.amount),g=OP[t.type].g;
+  if(g==='in')return [[t.dst,a]];
+  if(g==='out')return [[t.src,-a]];
+  return [[t.src,-a],[t.dst,BigInt(t.dstAmount??t.amount)]];
+}
+function balance(accId,toDay){
+  const a=accById(accId);if(!a)return 0n;
+  let b=(!toDay||a.openingDate<=toDay)?BigInt(a.opening):0n;
+  for(const t of valid()){if(toDay&&t.date.slice(0,10)>toDay)continue;for(const [id,d] of effects(t))if(id===accId)b+=d}
+  return b;
+}
+function isClosed(accId,day){return S.data.closings.some(c=>c.ws===WS()&&c.account===accId&&c.date===day&&!c.reopened)}
+function bucket(t){const o=OP[t.type];if(o.g==='in')return 'entree';if(o.g==='int')return t.type==='depot_bancaire'?'depot':'interne';if(t.type==='manquant')return 'manquant';if(t.type==='pret_accorde')return 'pret';return 'depense'}
+function inPeriod(t,p){const d=t.date.slice(0,10);return (!p.from||d>=p.from)&&(!p.to||d<=p.to)}
+function curOf(t){return t.currency}
+function loans(){ // prêts accordés (créances) et emprunts reçus (dettes)
+  return valid().filter(t=>OP[t.type].loan==='loan_out'||OP[t.type].loan==='loan_in').map(t=>{
+    const kind=OP[t.type].loan==='loan_out'?'creance':'dette';
+    const reps=valid().filter(r=>r.loanId===t.id);
+    const repaid=reps.reduce((s,r)=>s+BigInt(r.amount),0n);
+    return {tx:t,kind,party:t.beneficiary||'—',principal:BigInt(t.amount),repaid,rest:BigInt(t.amount)-repaid,currency:t.currency,due:t.due||'',reps};
+  });
+}
+/* égalité de contrôle des caisses pour une devise et une période */
+function cashEquation(cur,p){
+  const cash=accs().filter(a=>a.kind==='cash'&&a.currency===cur);const ids=new Set(cash.map(a=>a.id));
+  const dayBefore=p.from?prevDay(p.from):null;
+  let open=0n;for(const a of cash)open+=p.from?(a.openingDate<p.from?balance(a.id,dayBefore):(a.openingDate<=(p.to||'9999')?BigInt(a.opening):0n)):BigInt(a.opening);
+  const r={open,entrees:0n,internesIn:0n,depots:0n,sorties:0n,manquants:0n,internesOut:0n,final:0n};
+  for(const t of valid()){if(!inPeriod(t,p))continue;for(const [id,d] of effects(t)){if(!ids.has(id))continue;const b=bucket(t);
+    if(d>0n){if(b==='entree')r.entrees+=d;else r.internesIn+=d}
+    else{const v=-d;if(b==='depot')r.depots+=v;else if(b==='manquant')r.manquants+=v;else if(b==='interne')r.internesOut+=v;else r.sorties+=v}}}
+  for(const a of cash)r.final+=balance(a.id,p.to||null);
+  r.left=r.open+r.entrees+r.internesIn;r.right=r.depots+r.sorties+r.manquants+r.internesOut+r.final;r.ok=r.left===r.right;r.n=cash.length;
+  return r;
+}
+function prevDay(d){const x=new Date(d+'T12:00:00');x.setDate(x.getDate()-1);return x.toISOString().slice(0,10)}
+function defaultPeriod(){
+  const ds=[...allAccs().map(a=>a.openingDate),...txs().map(t=>t.date.slice(0,10))].filter(Boolean).sort();
+  return {from:ds[0]||TODAY,to:ds.length&&ds[ds.length-1]>TODAY?ds[ds.length-1]:TODAY};
+}
+function nextNum(){const y=TODAY.slice(0,4);let m=0;for(const t of txs()){const k=+(t.num||'').split('-')[2]||0;if(k>m)m=k}return 'TRX-'+y+'-'+String(m+1).padStart(6,'0')}
+
+/* ============ Rendu ============ */
+const $=s=>document.querySelector(s);
+const main=$('#main');
+function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+function renderNav(){$('#nav').innerHTML=NAV.map(([k,l])=>`<button data-v="${k}" class="${S.view===k?'on':''}">${l}</button>`).join('')}
+let typing=false;
+function softRender(){ // ne reconstruit pas un formulaire en cours de saisie
+  try{if(S.view==='new'&&$('#opf'))readDraft();if(S.view==='cloture'&&$('#c-acc'))cloRead()}catch{}
+  if(['new','cloture','params'].includes(S.view)&&main.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){typing=true;return}
+  render();
+}
+function render(){
+  renderNav();$('#ws').value=S.ws;
+  if(!S.period.from)S.period=defaultPeriod();
+  const v={dash:vDash,new:vNew,journal:vJournal,comptes:vComptes,prets:vPrets,cloture:vCloture,rapports:vRapports,historique:vHist,params:vParams}[S.view];
+  main.innerHTML=storeBanner()+(S.ws==='demo'?'<div class="banner gold"><b>Espace de démonstration.</b> Données fictives du scénario des 15 et 16 décembre 2026, séparées de vos données réelles.</div>':'')+v();
+  bindView();
+}
+function storeBanner(){
+  if(S.store==='on')return '';
+  if(S.store==='pending')return '<div class="status">Connexion à votre espace de stockage privé…</div>';
+  if(S.store==='err')return `<div class="banner red"><b>Enregistrement impossible.</b> Le stockage a refusé l'accès (${esc(S.storeErr)}). Aucune saisie n'est enregistrée tant que ce problème persiste.</div>`;
+  return '<div class="banner red"><b>Mode non enregistré.</b> Le stockage persistant n\'est pas disponible dans cette vue (connectez-vous à Claude pour ouvrir la page). Les saisies faites ici seront perdues à la fermeture.</div>';
+}
+function curSel(id='cur'){return `<select id="${id}" aria-label="Devise">${CURS.map(c=>`<option ${c===S.cur?'selected':''}>${c}</option>`).join('')}</select>`}
+function periodBar(){return `<div class="row" style="margin-bottom:14px">
+ <div><label for="pf">Du</label><input type="date" id="pf" value="${S.period.from}"></div>
+ <div><label for="pt">Au</label><input type="date" id="pt" value="${S.period.to}"></div>
+ <div><label for="cur">Devise</label>${curSel()}</div>
+ <div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn" data-per="today">Aujourd'hui</button><button class="btn" data-per="month">Ce mois</button><button class="btn" data-per="all">Tout</button></div></div>`}
+
+/* ---------- Tableau de bord ---------- */
+function stats(cur,p){
+  const T=valid().filter(t=>curOf(t)===cur&&inPeriod(t,p));
+  const sum=f=>T.filter(f).reduce((s,t)=>s+BigInt(t.amount),0n);
+  const tracked=accs().filter(a=>a.currency===cur&&(a.kind==='cash'||a.tracked!==false));
+  const cash=tracked.filter(a=>a.kind==='cash').reduce((s,a)=>s+balance(a.id,p.to),0n);
+  const bank=tracked.filter(a=>a.kind==='bank').reduce((s,a)=>s+balance(a.id,p.to),0n);
+  const L=loans().filter(l=>l.currency===cur);
+  const lastClo=S.data.closings.filter(c=>c.ws===WS()&&!c.reopened&&accById(c.account)?.currency===cur).sort((a,b)=>(b.date+b.at).localeCompare(a.date+a.at))[0];
+  const pend=txs().filter(t=>t.status==='en_attente'&&t.currency===cur);
+  return {cash,bank,total:cash+bank,
+    entrees:sum(t=>bucket(t)==='entree'),depenses:sum(t=>bucket(t)==='depense'),prets:sum(t=>bucket(t)==='pret'),
+    depots:sum(t=>bucket(t)==='depot'),manquants:sum(t=>bucket(t)==='manquant'),retraits:sum(t=>t.type==='retrait_bancaire'),
+    creances:L.filter(l=>l.kind==='creance').reduce((s,l)=>s+l.rest,0n),dettes:L.filter(l=>l.kind==='dette').reduce((s,l)=>s+l.rest,0n),
+    pend:pend.length,pendAmt:pend.reduce((s,t)=>s+BigInt(t.amount),0n),nb:T.length,lastClo,
+    cancelled:txs().filter(t=>t.status==='annule'&&t.currency===cur&&inPeriod(t,p)).length,T};
+}
+function vDash(){
+  if(!allAccs().length)return emptyWs();
+  const c=S.cur,p=S.period,s=stats(c,p),eq=cashEquation(c,p);
+  const k=(l,v,cls,f,n)=>`<button class="kpi" data-jf='${esc(JSON.stringify(f||{}))}'><div class="l">${l}</div><div class="v ${cls||''}">${v}</div>${n?`<div class="n">${n}</div>`:''}</button>`;
+  const gap=s.lastClo?BigInt(s.lastClo.gap):0n;
+  let html=`<h1>Tableau de bord</h1><p class="sub">Calculé uniquement à partir des opérations validées. Le solde d'ouverture n'est jamais compté comme une entrée.</p>${periodBar()}`;
+  if(eq.n){
+    const terms=[['Dépôts bancaires',eq.depots],['Sorties',eq.sorties],['Manquants',eq.manquants],['Transferts sortants',eq.internesOut],['Solde de caisse',eq.final]].filter(x=>x[1]!==0n||x[0]==='Solde de caisse');
+    const lterms=[["Solde d'ouverture",eq.open],['Entrées',eq.entrees],['Retraits et transferts reçus',eq.internesIn]].filter(x=>x[1]!==0n||x[0]==="Solde d'ouverture");
+    html+=`<div class="card eq" style="margin-bottom:14px"><div class="row" style="align-items:center"><div style="flex:3 1 320px">
+      <div class="l" style="font-weight:600;color:var(--muted);font-size:13px">Égalité de contrôle des caisses ${c} — ${fdate(p.from)} au ${fdate(p.to)}</div>
+      <div class="big">${money(eq.right)} = ${terms.map(x=>money(x[1])).join(' + ')}</div>
+      <div style="font-size:13px;color:var(--muted)">${terms.map(x=>x[0]).join(' + ')} · Ressources : ${lterms.map(x=>x[0]+' '+money(x[1])).join(' + ')}</div></div>
+      <div style="flex:0 0 auto">${eq.ok?'<span class="badge b-ok">Égalité vérifiée</span>':'<span class="badge b-red">Écart : '+money(eq.left-eq.right)+'</span>'}</div></div></div>`;
+  }
+  html+=`<div class="grid kpis">
+   ${k('Trésorerie disponible',money(s.total,c),'',{},'Caisses + comptes bancaires suivis')}
+   ${k('Solde des caisses',money(s.cash,c),'',{acckind:'cash'})}
+   ${k('Solde des banques',money(s.bank,c),'',{acckind:'bank'})}
+   ${k('Entrées de la période',money(s.entrees,c),'pos',{b:'entree'},'Hors solde d\'ouverture')}
+   ${k('Dépenses',money(s.depenses,c),'neg',{b:'depense'})}
+   ${k('Dépôts bancaires',money(s.depots,c),'',{b:'depot'},'Mouvement interne, pas une dépense')}
+   ${k('Retraits bancaires',money(s.retraits,c),'',{type:'retrait_bancaire'})}
+   ${k('Prêts accordés (période)',money(s.prets,c),'gold',{b:'pret'},'Créance, pas une charge')}
+   ${k('Créances en cours',money(s.creances,c),'gold',{go:'prets'})}
+   ${k('Dettes en cours',money(s.dettes,c),'warn',{go:'prets'})}
+   ${k('Manquants de caisse',money(s.manquants,c),'warn',{b:'manquant'},'Présentés séparément')}
+   ${k('Opérations en attente',String(s.pend),'warn',{status:'en_attente'},'Sans effet sur les soldes · '+money(s.pendAmt,c))}
+   ${k('Écart dernière clôture',s.lastClo?money(gap,c):'—',gap<0n?'neg':gap>0n?'warn':'pos',{go:'cloture'},s.lastClo?'Clôture du '+fdate(s.lastClo.date):'Aucune clôture')}
+   ${k('Opérations validées',String(s.nb),'',{})}
+   ${k('Opérations annulées',String(s.cancelled),'',{status:'annule'},'Conservées dans l\'historique')}
+  </div>`;
+  html+=`<div class="grid two" style="margin-top:14px">${chartCats(s.T,c)}${chartDays(s.T,c)}</div><div class="grid two" style="margin-top:12px">${chartAccounts(c,p)}${alertsCard(c)}</div>`;
+  return html;
+}
+function chartCats(T,c){
+  const m=new Map();for(const t of T){const b=bucket(t);if(b==='entree'||b==='interne')continue;const k=b==='depot'?'Dépôts bancaires':OP[t.type].label.replace(/ \(.*\)/,'');m.set(k,(m.get(k)||0n)+BigInt(t.amount))}
+  const rows=[...m].sort((a,b)=>b[1]>a[1]?1:-1);const max=rows[0]?rows[0][1]:1n;
+  return `<div class="card"><h2>Sorties de caisse par nature</h2>${rows.length?`<div class="bars">${rows.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${Math.max(1,Number(v*1000n/max)/10)}%;background:${k==='Dépôts bancaires'?'var(--navy)':k.startsWith('Manquant')?'var(--orange)':k.startsWith('Prêt')?'var(--gold)':'var(--red)'}"></i></span><b>${money(v)}</b></div>`).join('')}</div>`:'<p class="empty">Aucune sortie sur la période.</p>'}</div>`;
+}
+function chartDays(T,c){
+  const m=new Map();for(const t of T){const b=bucket(t);if(b==='interne')continue;const d=t.date.slice(0,10);const e=m.get(d)||{i:0n,o:0n};if(b==='entree')e.i+=BigInt(t.amount);else e.o+=BigInt(t.amount);m.set(d,e)}
+  const rows=[...m].sort((a,b)=>a[0].localeCompare(b[0])).slice(-14);let max=1n;for(const [,e] of rows){if(e.i>max)max=e.i;if(e.o>max)max=e.o}
+  const w=v=>Math.max(v?1:0,Number(v*1000n/max)/10);
+  return `<div class="card"><h2>Entrées et sorties par jour</h2><div class="legend"><span><i style="background:var(--emerald)"></i>Entrées</span><span><i style="background:var(--red)"></i>Sorties (dépôts inclus)</span></div>${rows.length?`<div class="bars">${rows.map(([d,e])=>`<div class="bar"><span>${fdate(d)}</span><span><span class="t" style="display:block;margin-bottom:3px"><i style="width:${w(e.i)}%;background:var(--emerald)"></i></span><span class="t" style="display:block"><i style="width:${w(e.o)}%;background:var(--red)"></i></span></span><span style="text-align:right"><b class="pos">${money(e.i)}</b><br><b class="neg">${money(e.o)}</b></span></div>`).join('')}</div>`:'<p class="empty">Aucun mouvement sur la période.</p>'}</div>`;
+}
+function chartAccounts(c,p){
+  const rows=accs().filter(a=>a.currency===c).map(a=>[a,balance(a.id,p.to)]).filter(x=>x[1]!==0n);const max=rows.reduce((m,x)=>x[1]>m?x[1]:m,1n);
+  return `<div class="card"><h2>Répartition de la trésorerie ${c}</h2>${rows.length?`<div class="bars">${rows.map(([a,v])=>`<div class="bar"><span>${esc(a.name)}</span><span class="t"><i style="width:${v>0n?Math.max(1,Number(v*1000n/max)/10):0}%;background:${a.kind==='cash'?'var(--gold)':'var(--navy)'}"></i></span><b class="${v<0n?'neg':''}">${money(v)}</b></div>`).join('')}</div>`:'<p class="empty">Aucun solde non nul.</p>'}</div>`;
+}
+function alerts(c){
+  const out=[];
+  for(const a of accs()){const b=balance(a.id);if(b<0n)out.push(['red',`Solde négatif : ${a.name} (${money(b,a.currency)})`])}
+  const pend=txs().filter(t=>t.status==='en_attente');if(pend.length)out.push(['warn',`${pend.length} opération(s) en attente de validation`]);
+  for(const l of loans())if(l.rest>0n&&l.due&&l.due<TODAY)out.push(['warn',`Échéance dépassée : ${l.kind==='creance'?'créance sur':'dette envers'} ${l.party} (${money(l.rest,l.currency)}, échéance ${fdate(l.due)})`]);
+  for(const cl of S.data.closings.filter(x=>x.ws===WS()&&!x.reopened&&BigInt(x.gap)!==0n&&x.treatment==='a_justifier'))out.push(['warn',`Écart de clôture à justifier : ${accName(cl.account)} le ${fdate(cl.date)} (${money(BigInt(cl.gap),accById(cl.account)?.currency)})`]);
+  const sh=valid().filter(t=>t.type==='manquant'&&!t.justified);if(sh.length)out.push(['warn',`${sh.length} manquant(s) en attente de justification`]);
+  for(const a of accs().filter(a=>a.kind==='cash')){const d=valid().filter(t=>(t.src===a.id||t.dst===a.id)&&t.date.slice(0,10)<TODAY).map(t=>t.date.slice(0,10));const last=d.sort().pop();if(last&&!isClosed(a.id,last))out.push(['warn',`Journée du ${fdate(last)} non clôturée : ${a.name}`])}
+  return out;
+}
+function alertsCard(c){const A=alerts(c);return `<div class="card"><h2>Alertes et anomalies</h2>${A.length?A.map(([k,m])=>`<div style="padding:6px 0;border-bottom:1px solid var(--border)"><span class="badge ${k==='red'?'b-red':'b-warn'}">${k==='red'?'Critique':'À traiter'}</span> ${esc(m)}</div>`).join(''):'<p class="empty">Aucune anomalie détectée.</p>'}</div>`}
+function emptyWs(){
+  if(S.store==='pending')return '<p class="empty">Chargement de vos données…</p>';
+  if(S.ws==='demo')return `<div class="card"><h1>Espace de démonstration vide</h1><p class="sub">Chargez le scénario de test des 15 et 16 décembre 2026 (caisse principale de 356 000 USD, dépôts dans quatre banques, dépenses, prêt, manquant, clôture du 15/12, entrées du 16/12). Ces données restent séparées de l'espace réel.</p><button class="btn btn-primary" id="seed">Charger le scénario de démonstration</button></div>`;
+  return `<div class="card"><h1>Bienvenue dans CashPilot</h1><p class="sub">Votre espace réel ne contient encore aucun compte. Créez vos caisses et comptes bancaires avec leurs soldes d'ouverture, puis saisissez vos opérations.</p>
+   <div class="row" style="flex-wrap:wrap"><button class="btn btn-primary" id="stdacc">Créer les comptes standard (2 caisses + 6 banques)</button><button class="btn" data-go="params">Créer un compte personnalisé</button><button class="btn" id="todemo">Voir la démonstration</button></div>
+   <p style="font-size:13px;color:var(--muted)">Les comptes standard sont créés avec un solde d'ouverture à zéro que vous pourrez ajuster dans Paramètres avant toute opération.</p></div>`;
+}
+
+/* ---------- Nouvelle opération ---------- */
+function vNew(){
+  if(!accs().length)return emptyWs();
+  const d=S.draft||(S.draft={type:'reception_fonds',date:nowLocal(),amount:'',currency:'USD',src:'',dst:'',label:'',beneficiary:'',method:'Espèces',ref:'',status:'valide',rate:'',due:'',loanId:'',obs:''});
+  const o=OP[d.type];const A=accs();
+  const accOpts=(sel,cur,kind)=>'<option value="">— Choisir —</option>'+A.filter(a=>(!cur||a.currency===cur)&&(!kind||a.kind===kind)).map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.name)} (${a.currency})</option>`).join('');
+  const needSrc=o.g!=='in',needDst=o.g!=='out';
+  const srcKind=d.type==='depot_bancaire'?'cash':d.type==='retrait_bancaire'?'bank':null;
+  const dstKind=d.type==='depot_bancaire'?'bank':d.type==='retrait_bancaire'?'cash':null;
+  const fx=d.type==='change_devises';
+  const L=loans().filter(l=>l.rest>0n&&((o.loan==='repay_out'&&l.kind==='creance')||(o.loan==='repay_in'&&l.kind==='dette')));
+  return `<h1>${S.editOf?'Correction d\'une opération':'Nouvelle opération'}</h1><p class="sub">${S.editOf?'L\'opération d\'origine sera annulée avec le motif indiqué, puis remplacée par celle-ci : les deux restent dans l\'historique.':'Les champs marqués * sont obligatoires. Une opération validée ne peut plus être supprimée : seulement annulée avec un motif.'}</p>
+  <form class="card form" id="opf" autocomplete="off">
+   <div class="full"><label for="f-type">Type d'opération *</label><select id="f-type">${Object.entries(GROUPS).map(([g,gl])=>`<optgroup label="${gl}">${OPS.filter(x=>x[2]===g).map(x=>`<option value="${x[0]}" ${x[0]===d.type?'selected':''}>${x[1]}</option>`).join('')}</optgroup>`).join('')}</select></div>
+   <div><label for="f-date">Date et heure *</label><input type="datetime-local" id="f-date" value="${esc(d.date)}" required></div>
+   <div><label for="f-amount">Montant *</label><input id="f-amount" inputmode="decimal" placeholder="0,00" value="${esc(d.amount)}" required></div>
+   <div><label for="f-cur">Devise *</label><select id="f-cur">${CURS.map(c=>`<option ${c===d.currency?'selected':''}>${c}</option>`).join('')}</select></div>
+   ${needSrc?`<div><label for="f-src">${o.g==='int'?'Compte source':'Payé depuis'} *</label><select id="f-src">${accOpts(d.src,d.currency,srcKind)}</select></div>`:''}
+   ${needDst?`<div><label for="f-dst">${o.g==='int'?'Compte destinataire':'Encaissé sur'} *</label><select id="f-dst">${accOpts(d.dst,fx?null:d.currency,dstKind)}</select></div>`:''}
+   ${fx?`<div><label for="f-rate">Taux appliqué *</label><input id="f-rate" inputmode="decimal" placeholder="ex. 2850" value="${esc(d.rate)}"><div class="n" id="fxprev" style="font-size:12.5px;color:var(--muted)"></div></div>`:''}
+   <div class="full"><label for="f-label">Libellé *</label><input id="f-label" value="${esc(d.label)}" placeholder="Objet de l'opération"></div>
+   <div><label for="f-ben">${o.g==='in'?'Provenance / déposant':'Bénéficiaire'}${o.loan==='loan_out'||o.loan==='loan_in'?' *':''}</label><input id="f-ben" value="${esc(d.beneficiary)}"></div>
+   <div><label for="f-meth">Mode de paiement</label><select id="f-meth">${['Espèces','Virement','Chèque','Bordereau de versement','Mobile money','Carte'].map(m=>`<option ${m===d.method?'selected':''}>${m}</option>`).join('')}</select></div>
+   <div><label for="f-ref">Référence / pièce</label><input id="f-ref" value="${esc(d.ref)}" placeholder="N° bordereau, facture…"></div>
+   ${o.loan==='loan_out'||o.loan==='loan_in'?`<div><label for="f-due">Échéance</label><input type="date" id="f-due" value="${esc(d.due)}"></div>`:''}
+   ${o.loan==='repay_out'||o.loan==='repay_in'?`<div class="full"><label for="f-loan">${o.loan==='repay_out'?'Prêt remboursé':'Dette remboursée'}${o.loan==='repay_out'?' *':''}</label><select id="f-loan"><option value="">${o.loan==='repay_out'?'— Choisir —':'Aucune dette suivie'}</option>${L.map(l=>`<option value="${l.tx.id}" ${l.tx.id===d.loanId?'selected':''}>${esc(l.party)} — reste ${fmtC(l.rest,l.currency)} (${esc(l.tx.num)})</option>`).join('')}</select></div>`:''}
+   <div><label for="f-status">Statut</label><select id="f-status"><option value="valide" ${d.status==='valide'?'selected':''}>Validée (affecte les soldes)</option><option value="en_attente" ${d.status==='en_attente'?'selected':''}>En attente (aucun effet)</option></select></div>
+   <div class="full"><label for="f-obs">Observations</label><textarea id="f-obs">${esc(d.obs)}</textarea></div>
+   ${S.editOf?`<div class="full"><label for="f-reason">Motif de la correction *</label><input id="f-reason" required></div>`:''}
+   <div class="full" id="ferr" role="alert" style="color:var(--red);font-weight:600"></div>
+   <div class="full acts" style="justify-content:flex-start"><button class="btn btn-primary" type="submit">Enregistrer l'opération</button><button class="btn" type="button" id="freset">${S.editOf?'Abandonner la correction':'Effacer le formulaire'}</button></div>
+  </form>`;
+}
+function readDraft(){const g=id=>{const e=$('#'+id);return e?e.value:undefined};const d=S.draft;
+  for(const [k,id] of [['type','f-type'],['date','f-date'],['amount','f-amount'],['currency','f-cur'],['src','f-src'],['dst','f-dst'],['label','f-label'],['beneficiary','f-ben'],['method','f-meth'],['ref','f-ref'],['status','f-status'],['rate','f-rate'],['due','f-due'],['loanId','f-loan'],['obs','f-obs']]){const v=g(id);if(v!==undefined)d[k]=v}return d}
+function validateOp(d){
+  const o=OP[d.type];const errs=[];const a=parseAmt(d.amount);
+  if(a===null||a<=0n)errs.push('Montant invalide : saisissez un nombre positif avec au plus deux décimales.');
+  if(!d.date)errs.push('La date est obligatoire.');
+  if(!d.label.trim())errs.push('Le libellé est obligatoire.');
+  const src=o.g!=='in'?accById(d.src):null,dst=o.g!=='out'?accById(d.dst):null;
+  if(o.g!=='in'&&!src)errs.push('Choisissez le compte source.');
+  if(o.g!=='out'&&!dst)errs.push('Choisissez le compte destinataire.');
+  if(src&&src.currency!==d.currency)errs.push('La devise du compte source ne correspond pas à la devise de l\'opération.');
+  if(dst&&d.type!=='change_devises'&&dst.currency!==d.currency)errs.push('La devise du compte destinataire ne correspond pas. Utilisez « Change de devises ».');
+  if(src&&dst&&src.id===dst.id)errs.push('Les comptes source et destinataire doivent être différents.');
+  if(d.type==='depot_bancaire'&&(src?.kind!=='cash'||dst?.kind!=='bank'))errs.push('Un dépôt bancaire va d\'une caisse vers un compte bancaire.');
+  if(d.type==='retrait_bancaire'&&(src?.kind!=='bank'||dst?.kind!=='cash'))errs.push('Un retrait bancaire va d\'un compte bancaire vers une caisse.');
+  let dstAmount=null;
+  if(d.type==='change_devises'){if(dst&&dst.currency===d.currency)errs.push('Pour un change, les deux comptes doivent être dans des devises différentes.');dstAmount=a!==null?mulRate(a,d.rate):null;if(dstAmount===null||dstAmount<=0n)errs.push('Taux de change invalide (nombre positif, 6 décimales au plus).')}
+  if((o.loan==='loan_out'||o.loan==='loan_in')&&!d.beneficiary.trim())errs.push('Indiquez le '+(o.loan==='loan_out'?'débiteur':'prêteur')+'.');
+  if(o.loan==='repay_out'&&!d.loanId)errs.push('Choisissez le prêt remboursé.');
+  if(d.loanId&&a!==null){const l=loans().find(x=>x.tx.id===d.loanId);if(l&&a>l.rest)errs.push('Le remboursement ('+fmtC(a,d.currency)+') dépasse le reste dû ('+fmtC(l.rest,l.currency)+').');if(l&&l.currency!==d.currency)errs.push('La devise doit être celle du prêt.')}
+  const day=d.date.slice(0,10);for(const x of [src,dst])if(x&&isClosed(x.id,day))errs.push(`La journée du ${fdate(day)} est clôturée pour ${x.name}. Rouvrez-la (avec motif) avant toute saisie.`);
+  if(src&&d.status==='valide'&&o.g!=='in'){const old=S.editOf?S.data.tx.find(x=>x.id===S.editOf):null;let back=0n;if(old&&old.status==='valide')for(const [id,dl] of effects(old))if(id===src.id)back-=dl;const b=balance(src.id)+back-(a||0n);if(b<0n&&src.kind==='cash')errs.push(`Solde insuffisant : ${src.name} passerait à ${fmtC(b,src.currency)}.`)}
+  return {errs,amount:a,dstAmount};
+}
+async function saveOp(force){
+  const d=readDraft();const {errs,amount,dstAmount}=validateOp(d);
+  if(S.editOf&&!($('#f-reason')?.value||'').trim())errs.push('Le motif de la correction est obligatoire.');
+  if(S.editOf){const old=S.data.tx.find(x=>x.id===S.editOf);if(old&&old.status==='valide'&&[old.src,old.dst].some(x=>x&&isClosed(x,old.date.slice(0,10))))errs.push(`L'opération d'origine porte sur la journée clôturée du ${fdate(old.date.slice(0,10))} : rouvrez-la avant de corriger.`)}
+  const fe=$('#ferr');if(errs.length){fe.innerHTML=errs.map(esc).join('<br>');return}
+  if(!force){const dup=txs().find(t=>t.status!=='annule'&&t.id!==S.editOf&&t.type===d.type&&BigInt(t.amount)===amount&&t.date.slice(0,10)===d.date.slice(0,10)&&(t.src||'')===(OP[d.type].g!=='in'?d.src:'')&&(t.dst||'')===(OP[d.type].g!=='out'?d.dst:''));
+    if(dup){return confirmBox('Doublon possible',`Une opération identique existe déjà : ${dup.num} du ${fdt(dup.date)}, « ${dup.label} », ${fmtC(dup.amount,dup.currency)}. Enregistrer quand même ?`,'Enregistrer quand même',()=>saveOp(true))}}
+  const o=OP[d.type];
+  const t={id:uid(),ws:WS(),num:nextNum(),type:d.type,date:d.date,amount:amount.toString(),currency:d.currency,src:o.g!=='in'?d.src:null,dst:o.g!=='out'?d.dst:null,
+    dstAmount:dstAmount!==null?dstAmount.toString():null,rate:d.type==='change_devises'?d.rate:null,label:d.label.trim(),beneficiary:d.beneficiary.trim(),method:d.method,ref:d.ref.trim(),
+    status:d.status,due:d.due||null,loanId:d.loanId||null,obs:d.obs.trim(),createdAt:new Date().toISOString(),replaces:S.editOf||null};
+  try{
+    if(S.editOf){const old=S.data.tx.find(x=>x.id===S.editOf);const reason=$('#f-reason').value.trim();
+      await put('tx',{...old,status:'annule',cancelReason:'Corrigée par '+t.num+' : '+reason,cancelledAt:new Date().toISOString(),replacedBy:t.id});
+      await put('tx',t);await audit('Correction',`${old.num} remplacée par ${t.num}. Avant : ${fmtC(old.amount,old.currency)}, « ${old.label} ». Après : ${fmtC(t.amount,t.currency)}, « ${t.label} ». Motif : ${reason}`,t.id);}
+    else{await put('tx',t);await audit('Création',`${t.num} — ${OP[t.type].label} — ${fmtC(t.amount,t.currency)} — ${t.status==='valide'?'validée':'en attente'}`,t.id)}
+    toast(`Opération ${t.num} enregistrée`);S.draft=null;S.editOf=null;S.view='journal';render();
+  }catch(e){fe.textContent='Échec de l\'enregistrement : '+(e&&e.message||e)}
+}
+
+/* ---------- Journal ---------- */
+function filteredTx(){
+  const f=S.jf;let T=txs();
+  if(f.b)T=T.filter(t=>bucket(t)===f.b);
+  if(f.type)T=T.filter(t=>t.type===f.type);
+  if(f.status)T=T.filter(t=>t.status===f.status);else if(!f.all)T=T.filter(t=>t.status!=='annule');
+  if(f.acc)T=T.filter(t=>t.src===f.acc||t.dst===f.acc);
+  if(f.acckind)T=T.filter(t=>[t.src,t.dst].some(id=>accById(id)?.kind===f.acckind));
+  if(f.cur)T=T.filter(t=>t.currency===f.cur);
+  if(f.from)T=T.filter(t=>t.date.slice(0,10)>=f.from);if(f.to)T=T.filter(t=>t.date.slice(0,10)<=f.to);
+  if(f.q){const q=f.q.toLowerCase();T=T.filter(t=>[t.num,t.label,t.beneficiary,t.ref,t.obs,OP[t.type].label].join(' ').toLowerCase().includes(q))}
+  return T.sort((a,b)=>(b.date+b.num).localeCompare(a.date+a.num));
+}
+function vJournal(){
+  const f=S.jf,T=filteredTx();
+  const tot={};for(const t of T.filter(t=>t.status==='valide')){const e=tot[t.currency]||(tot[t.currency]={in:0n,out:0n,int:0n});e[OP[t.type].g]+=BigInt(t.amount)}
+  return `<h1>Journal des transactions</h1><p class="sub">${T.length} opération(s). Cliquez une ligne pour le détail, la validation, l'annulation ou la correction.</p>
+  <div class="card" style="margin-bottom:12px"><div class="row">
+   <div><label for="j-q">Recherche</label><input id="j-q" value="${esc(f.q||'')}" placeholder="N°, libellé, bénéficiaire…"></div>
+   <div><label for="j-b">Nature</label><select id="j-b"><option value="">Toutes</option>${[['entree','Entrées'],['depense','Dépenses'],['depot','Dépôts bancaires'],['pret','Prêts accordés'],['manquant','Manquants'],['interne','Autres mouvements internes']].map(([k,l])=>`<option value="${k}" ${f.b===k?'selected':''}>${l}</option>`).join('')}</select></div>
+   <div><label for="j-acc">Compte</label><select id="j-acc"><option value="">Tous</option>${allAccs().map(a=>`<option value="${a.id}" ${f.acc===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
+   <div><label for="j-st">Statut</label><select id="j-st"><option value="">Validées et en attente</option><option value="valide" ${f.status==='valide'?'selected':''}>Validées</option><option value="en_attente" ${f.status==='en_attente'?'selected':''}>En attente</option><option value="annule" ${f.status==='annule'?'selected':''}>Annulées</option></select></div>
+   <div><label for="j-from">Du</label><input type="date" id="j-from" value="${esc(f.from||'')}"></div><div><label for="j-to">Au</label><input type="date" id="j-to" value="${esc(f.to||'')}"></div>
+   <div style="flex:0 0 auto;display:flex;gap:6px"><button class="btn" id="j-clear">Réinitialiser</button><button class="btn" id="j-csv">Exporter CSV</button></div></div></div>
+  ${Object.keys(tot).length?`<div class="status">Totaux validés : ${Object.entries(tot).map(([c,e])=>`<b class="pos">+${money(e.in,c)}</b> · <b class="neg">−${money(e.out,c)}</b> · internes ${money(e.int,c)}`).join(' &nbsp;|&nbsp; ')}</div>`:''}
+  <div class="card" style="padding:6px 10px">${T.length?`<table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Type</th><th>Libellé</th><th>Comptes</th><th class="r">Montant</th><th>Statut</th></tr></thead><tbody>
+  ${T.slice(0,300).map(t=>{const g=OP[t.type].g;return `<tr class="click ${t.status==='annule'?'cancel':''}" data-tx="${t.id}"><td data-l="N°" class="mono">${esc(t.num)}</td><td data-l="Date">${fdt(t.date)}</td><td data-l="Type">${esc(OP[t.type].label)}</td><td data-l="Libellé">${esc(t.label)}${t.beneficiary?`<br><small style="color:var(--muted)">${esc(t.beneficiary)}</small>`:''}</td>
+  <td data-l="Comptes">${t.src?esc(accName(t.src)):''}${t.src&&t.dst?' → ':''}${t.dst?esc(accName(t.dst)):''}</td><td data-l="Montant" class="r ${g==='in'?'pos':g==='out'?'neg':''}"><b>${g==='in'?'+':g==='out'?'−':''}${money(t.amount,t.currency)}</b>${t.dstAmount?`<br><small>→ ${money(t.dstAmount,accById(t.dst)?.currency)}</small>`:''}</td><td data-l="Statut">${stBadge(t)}</td></tr>`}).join('')}</tbody></table>${T.length>300?'<p class="status">Affichage limité aux 300 plus récentes : affinez les filtres.</p>':''}`:'<p class="empty">Aucune opération ne correspond aux filtres.</p>'}</div>`;
+}
+function stBadge(t){return t.status==='valide'?'<span class="badge b-ok">Validée</span>':t.status==='en_attente'?'<span class="badge b-warn">En attente</span>':'<span class="badge b-mut">Annulée</span>'}
+function txModal(id){
+  const t=S.data.tx.find(x=>x.id===id);if(!t)return;const o=OP[t.type];
+  const loan=t.loanId?S.data.tx.find(x=>x.id===t.loanId):null;
+  const H=S.data.audit.filter(a=>a.ref===t.id||a.ref===t.replacedBy).sort((a,b)=>a.at.localeCompare(b.at));
+  modal(`<h2>${esc(t.num)} — ${esc(o.label)}</h2><dl class="kv">
+   <dt>Statut</dt><dd>${stBadge(t)}${t.cancelReason?' '+esc(t.cancelReason):''}</dd><dt>Date</dt><dd>${fdt(t.date)}</dd>
+   <dt>Montant</dt><dd><b>${money(t.amount,t.currency)}</b>${t.dstAmount?` → ${money(t.dstAmount,accById(t.dst)?.currency)} (taux ${esc(t.rate)})`:''}</dd>
+   ${t.src?`<dt>Source</dt><dd>${esc(accName(t.src))}</dd>`:''}${t.dst?`<dt>Destination</dt><dd>${esc(accName(t.dst))}</dd>`:''}
+   <dt>Libellé</dt><dd>${esc(t.label)}</dd>${t.beneficiary?`<dt>${o.g==='in'?'Provenance':'Bénéficiaire'}</dt><dd>${esc(t.beneficiary)}</dd>`:''}
+   <dt>Paiement</dt><dd>${esc(t.method||'—')}${t.ref?' · réf. '+esc(t.ref):''}</dd>${t.due?`<dt>Échéance</dt><dd>${fdate(t.due)}</dd>`:''}
+   ${loan?`<dt>Prêt lié</dt><dd>${esc(loan.num)} — ${esc(loan.beneficiary)}</dd>`:''}${t.obs?`<dt>Observations</dt><dd>${esc(t.obs)}</dd>`:''}
+   ${t.type==='manquant'?`<dt>Justification</dt><dd>${t.justified?'<span class="badge b-ok">Justifié</span> '+esc(t.justification||''):'<span class="badge b-warn">À justifier</span>'}</dd>`:''}
+   <dt>Saisie</dt><dd>${fdt(t.createdAt?.slice(0,16))}</dd></dl>
+   ${H.length?`<h2 style="margin-top:14px">Historique</h2>${H.map(a=>`<div style="font-size:13px;padding:4px 0;border-bottom:1px solid var(--border)">${fdt(a.at.slice(0,16))} — <b>${esc(a.action)}</b> : ${esc(a.detail)}</div>`).join('')}`:''}
+   <div class="acts">
+    ${t.status==='en_attente'?'<button class="btn btn-ok" id="m-val">Valider</button>':''}
+    ${t.status!=='annule'?'<button class="btn" id="m-cor">Corriger</button><button class="btn btn-danger" id="m-can">Annuler l\'opération</button>':''}
+    ${t.type==='manquant'&&t.status==='valide'&&!t.justified?'<button class="btn" id="m-jus">Justifier</button>':''}
+    <button class="btn" id="m-dup">Dupliquer</button><button class="btn" data-close>Fermer</button></div>`);
+  const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
+  on('#m-val',async()=>{const v=validateOp({...draftOf(t),status:'valide'});const blocking=v.errs.filter(e=>!e.startsWith('La devise du compte destinataire'));if(blocking.length){alertBox('Validation impossible',blocking.join('\n'));return}
+    await put('tx',{...t,status:'valide',validatedAt:new Date().toISOString()});await audit('Validation',`${t.num} validée`,t.id);closeModal();toast('Opération validée')});
+  on('#m-can',()=>reasonBox(`Annuler ${t.num}`,'L\'opération est conservée, marquée « annulée », et n\'a plus d\'effet sur les soldes.',async r=>{
+    const day=t.date.slice(0,10);if([t.src,t.dst].some(x=>x&&isClosed(x,day))&&t.status==='valide'){alertBox('Journée clôturée',`La journée du ${fdate(day)} est clôturée. Rouvrez-la avant d'annuler cette opération.`);return}
+    if(['pret_accorde','emprunt_recu'].includes(t.type)&&valid().some(x=>x.loanId===t.id)){alertBox('Annulation impossible','Des remboursements sont rattachés à ce prêt. Annulez-les d\'abord.');return}
+    await put('tx',{...t,status:'annule',cancelReason:r,cancelledAt:new Date().toISOString()});await audit('Annulation',`${t.num} annulée (${fmtC(t.amount,t.currency)}). Motif : ${r}`,t.id);toast('Opération annulée')}));
+  on('#m-jus',()=>reasonBox('Justifier le manquant','Saisissez l\'explication ou la référence du justificatif.',async r=>{await put('tx',{...t,justified:true,justification:r});await audit('Justification',`${t.num} : ${r}`,t.id);toast('Justification enregistrée')}));
+  on('#m-dup',()=>{S.draft={...draftOf(t),date:nowLocal(),status:'valide'};S.editOf=null;closeModal();go('new')});
+  on('#m-cor',()=>{S.draft=draftOf(t);S.editOf=t.id;closeModal();go('new')});
+}
+function draftOf(t){return {type:t.type,date:t.date,amount:fmtC(t.amount).replace(/ /g,''),currency:t.currency,src:t.src||'',dst:t.dst||'',label:t.label,beneficiary:t.beneficiary||'',method:t.method||'Espèces',ref:t.ref||'',status:t.status==='annule'?'valide':t.status,rate:t.rate||'',due:t.due||'',loanId:t.loanId||'',obs:t.obs||''}}
+
+/* ---------- Caisses et banques ---------- */
+function vComptes(){
+  if(!allAccs().length)return emptyWs();
+  const rows=k=>accs().filter(a=>a.kind===k);
+  const tbl=(list,title)=>`<div class="card" style="margin-bottom:12px"><h2>${title}</h2>${list.length?`<table class="stack"><thead><tr><th>Compte</th><th>Devise</th><th class="r">Ouverture</th><th class="r">Solde actuel</th><th>Dernière opération</th><th></th></tr></thead><tbody>${list.map(a=>{const b=balance(a.id);const last=valid().filter(t=>t.src===a.id||t.dst===a.id).map(t=>t.date).sort().pop();
+   return `<tr><td data-l="Compte"><b>${esc(a.name)}</b>${a.kind==='bank'&&a.tracked===false?' <span class="badge b-mut">Compte de tiers</span>':''}${a.number?`<br><small class="mono">${esc(a.number)}</small>`:''}</td><td data-l="Devise">${a.currency}</td><td data-l="Ouverture" class="r">${money(a.opening,a.currency)}<br><small>${fdate(a.openingDate)}</small></td><td data-l="Solde" class="r"><b class="${b<0n?'neg':''}">${money(b,a.currency)}</b></td><td data-l="Dernière op.">${last?fdt(last):'—'}</td><td data-l=""><button class="btn btn-sm" data-jf='${esc(JSON.stringify({acc:a.id}))}'>Mouvements</button></td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Aucun compte.</p>'}</div>`;
+  const tot=CURS.map(c=>{const v=accs().filter(a=>a.currency===c&&(a.kind==='cash'||a.tracked!==false)).reduce((s,a)=>s+balance(a.id),0n);return v?`<b>${money(v,c)}</b>`:''}).filter(Boolean).join(' · ');
+  return `<h1>Caisses et comptes bancaires</h1><p class="sub">Soldes = solde d'ouverture + opérations validées. Trésorerie suivie : ${tot||'—'}</p>${tbl(rows('cash'),'Caisses')}${tbl(rows('bank'),'Comptes bancaires')}<button class="btn" data-go="params">Ajouter ou modifier un compte</button>`;
+}
+
+/* ---------- Prêts et créances ---------- */
+function vPrets(){
+  const L=loans();const sec=(k,title,repType)=>{const list=L.filter(l=>l.kind===k);return `<div class="card" style="margin-bottom:12px"><h2>${title}</h2>${list.length?`<table class="stack"><thead><tr><th>Tiers</th><th>Origine</th><th class="r">Principal</th><th class="r">Remboursé</th><th class="r">Reste dû</th><th>Échéance</th><th></th></tr></thead><tbody>${list.map(l=>`<tr><td data-l="Tiers"><b>${esc(l.party)}</b></td><td data-l="Origine" class="mono">${esc(l.tx.num)}<br><small>${fdate(l.tx.date)}</small></td><td data-l="Principal" class="r">${money(l.principal,l.currency)}</td><td data-l="Remboursé" class="r pos">${money(l.repaid,l.currency)}${l.reps.length?`<br><small>${l.reps.length} versement(s)</small>`:''}</td><td data-l="Reste dû" class="r"><b class="${l.rest>0n?(k==='creance'?'gold':'warn'):'pos'}">${money(l.rest,l.currency)}</b></td><td data-l="Échéance">${l.due?fdate(l.due)+(l.rest>0n&&l.due<TODAY?' <span class="badge b-red">Dépassée</span>':''):'—'}</td><td data-l="">${l.rest>0n?`<button class="btn btn-sm" data-repay="${l.tx.id}" data-rt="${repType}">Enregistrer un remboursement</button>`:'<span class="badge b-ok">Soldé</span>'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucun.</p>'}</div>`};
+  return `<h1>Prêts et créances</h1><p class="sub">Un prêt accordé est une créance (sortie de trésorerie, pas une charge). Les remboursements partiels réduisent le reste dû ; un remboursement supérieur au reste dû est refusé.</p>
+   <div class="row" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn btn-primary" data-newtype="pret_accorde">+ Prêt accordé</button><button class="btn" data-newtype="emprunt_recu">+ Emprunt reçu</button></div>
+   ${sec('creance','Créances (prêts accordés)','remboursement_recu')}${sec('dette','Dettes (emprunts reçus)','remboursement_effectue')}`;
+}
+
+/* ---------- Clôture de caisse ---------- */
+function vCloture(){
+  const cash=accs().filter(a=>a.kind==='cash');if(!cash.length)return emptyWs();
+  const c=S.clo||(S.clo={acc:cash[0].id,date:TODAY,mode:'coupures',counts:{},total:'',obs:'',treat:'a_justifier'});
+  const a=accById(c.acc)||cash[0];const th=balance(a.id,c.date);
+  const den=DENOMS[a.currency]||[];
+  const counted=c.mode==='coupures'?den.reduce((s,v)=>s+BigInt(v)*100n*BigInt(parseInt(c.counts[v]||'0',10)||0),0n):(parseAmt(c.total)??0n);
+  const gap=counted-th;const closed=isClosed(a.id,c.date);
+  const pend=txs().filter(t=>t.status==='en_attente'&&(t.src===a.id||t.dst===a.id)&&t.date.slice(0,10)<=c.date);
+  const H=S.data.closings.filter(x=>x.ws===WS()).sort((x,y)=>(y.date+y.at).localeCompare(x.date+x.at));
+  return `<h1>Clôture journalière de caisse</h1><p class="sub">Comptez la caisse, comparez au solde théorique, traitez l'écart puis confirmez. Une journée clôturée n'accepte plus de saisie sans réouverture motivée.</p>
+  <div class="grid two"><div class="card"><div class="row">
+   <div><label for="c-acc">Caisse</label><select id="c-acc">${cash.map(x=>`<option value="${x.id}" ${x.id===a.id?'selected':''}>${esc(x.name)} (${x.currency})</option>`).join('')}</select></div>
+   <div><label for="c-date">Journée</label><input type="date" id="c-date" value="${esc(c.date)}"></div></div>
+   ${closed?'<div class="banner orange" style="margin-top:12px">Cette journée est déjà clôturée pour cette caisse.</div>':''}
+   ${pend.length?`<div class="banner orange" style="margin-top:12px">${pend.length} opération(s) en attente sur cette caisse : elles ne sont pas comprises dans le solde théorique.</div>`:''}
+   <div class="tabs2" style="margin-top:12px"><button class="btn btn-sm ${c.mode==='coupures'?'on':''}" data-cmode="coupures">Comptage par coupures</button><button class="btn btn-sm ${c.mode==='total'?'on':''}" data-cmode="total">Montant total</button></div>
+   ${c.mode==='coupures'?`<div class="denoms">${den.map(v=>`<div><span>${fmtC(BigInt(v)*100n)} ×</span><input inputmode="numeric" data-den="${v}" value="${esc(c.counts[v]||'')}" aria-label="Nombre de billets de ${v}"></div>`).join('')}</div>`:`<label for="c-total">Montant compté</label><input id="c-total" inputmode="decimal" value="${esc(c.total)}">`}
+   <label for="c-obs" style="margin-top:10px">Observations</label><textarea id="c-obs">${esc(c.obs)}</textarea></div>
+  <div class="card"><h2>Résultat</h2><dl class="kv"><dt>Solde théorique au ${fdate(c.date)}</dt><dd><b>${money(th,a.currency)}</b></dd><dt>Montant compté</dt><dd><b id="c-counted">${money(counted,a.currency)}</b></dd>
+   <dt>Écart</dt><dd id="c-gap"><b class="${gap===0n?'pos':gap<0n?'neg':'warn'}">${gap===0n?'Aucun écart':(gap<0n?'Manquant ':'Excédent ')+money(gap<0n?-gap:gap,a.currency)}</b></dd></dl>
+   <div id="c-treat" style="margin-top:12px;${gap===0n?'display:none':''}"><label for="c-tr">Traitement de l'écart</label><select id="c-tr"><option value="a_justifier" ${c.treat==='a_justifier'?'selected':''}>Laisser en écart à justifier</option><option value="enregistrer" ${c.treat==='enregistrer'?'selected':''}>Enregistrer une opération de manquant / excédent</option></select></div>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:14px;font-weight:500;color:var(--text)"><input type="checkbox" id="c-conf" style="width:22px;min-height:22px"> Je confirme le comptage et la clôture de cette journée.</label>
+   <div id="cerr" role="alert" style="color:var(--red);font-weight:600;margin-top:8px"></div>
+   <div class="acts" style="justify-content:flex-start"><button class="btn btn-primary" id="c-save" ${closed?'disabled':''}>Clôturer la journée</button></div></div></div>
+  <div class="card" style="margin-top:12px"><h2>Historique des clôtures</h2>${H.length?`<table class="stack"><thead><tr><th>Journée</th><th>Caisse</th><th class="r">Théorique</th><th class="r">Compté</th><th class="r">Écart</th><th>Traitement</th><th></th></tr></thead><tbody>${H.map(x=>{const cur=accById(x.account)?.currency;const g=BigInt(x.gap);return `<tr class="${x.reopened?'cancel':''}"><td data-l="Journée">${fdate(x.date)}</td><td data-l="Caisse">${esc(accName(x.account))}</td><td data-l="Théorique" class="r">${money(x.theoretical,cur)}</td><td data-l="Compté" class="r">${money(x.counted,cur)}</td><td data-l="Écart" class="r ${g<0n?'neg':g>0n?'warn':'pos'}">${money(g,cur)}</td><td data-l="Traitement">${x.reopened?'Rouverte : '+esc(x.reopenReason):g===0n?'Conforme':x.treatment==='enregistrer'?'Opération enregistrée':'À justifier'}${x.obs?'<br><small>'+esc(x.obs)+'</small>':''}</td><td data-l="">${x.reopened?'':`<button class="btn btn-sm" data-reopen="${x.id}">Rouvrir</button>`}</td></tr>`}).join('')}</tbody></table>`:'<p class="empty">Aucune clôture.</p>'}</div>`;
+}
+function cloRead(){const c=S.clo;c.acc=$('#c-acc').value;c.date=$('#c-date').value;c.obs=$('#c-obs').value;const tr=$('#c-tr');if(tr)c.treat=tr.value;
+  if(c.mode==='coupures')document.querySelectorAll('[data-den]').forEach(i=>c.counts[i.dataset.den]=i.value);else c.total=$('#c-total').value}
+function cloLive(){cloRead();const c=S.clo,a=accById(c.acc);const th=balance(a.id,c.date);const den=DENOMS[a.currency]||[];
+  const counted=c.mode==='coupures'?den.reduce((s,v)=>s+BigInt(v)*100n*BigInt(parseInt(c.counts[v]||'0',10)||0),0n):(parseAmt(c.total)??0n);const gap=counted-th;
+  $('#c-counted').textContent=money(counted,a.currency);$('#c-gap').innerHTML=`<b class="${gap===0n?'pos':gap<0n?'neg':'warn'}">${gap===0n?'Aucun écart':(gap<0n?'Manquant ':'Excédent ')+money(gap<0n?-gap:gap,a.currency)}</b>`;$('#c-treat').style.display=gap===0n?'none':''}
+async function cloSave(){
+  cloRead();const c=S.clo,a=accById(c.acc),err=$('#cerr');const th=balance(a.id,c.date);const den=DENOMS[a.currency]||[];
+  if(c.mode==='coupures'&&Object.values(c.counts).some(v=>v&&!/^\d+$/.test(v))){err.textContent='Les nombres de coupures doivent être des entiers positifs.';return}
+  const counted=c.mode==='coupures'?den.reduce((s,v)=>s+BigInt(v)*100n*BigInt(parseInt(c.counts[v]||'0',10)||0),0n):parseAmt(c.total);
+  if(counted===null){err.textContent='Montant compté invalide.';return}
+  if(!$('#c-conf').checked){err.textContent='Cochez la confirmation pour clôturer.';return}
+  if(isClosed(a.id,c.date)){err.textContent='Journée déjà clôturée.';return}
+  if(c.date>TODAY){err.textContent='Impossible de clôturer une journée future.';return}
+  const gap=counted-th;
+  try{
+    if(gap!==0n&&c.treat==='enregistrer'){const neg=gap<0n;const t={id:uid(),ws:WS(),num:nextNum(),type:neg?'manquant':'excedent',date:c.date+'T23:59',amount:(neg?-gap:gap).toString(),currency:a.currency,src:neg?a.id:null,dst:neg?null:a.id,dstAmount:null,rate:null,label:(neg?'Manquant':'Excédent')+' constaté à la clôture du '+fdate(c.date),beneficiary:'',method:'Espèces',ref:'',status:'valide',due:null,loanId:null,obs:c.obs,createdAt:new Date().toISOString()};
+      await put('tx',t);await audit('Création',`${t.num} — ${OP[t.type].label} de clôture — ${fmtC(t.amount,t.currency)}`,t.id)}
+    const rec={id:uid(),ws:WS(),account:a.id,date:c.date,theoretical:th.toString(),counted:counted.toString(),gap:gap.toString(),treatment:gap===0n?'conforme':c.treat,mode:c.mode,counts:c.mode==='coupures'?c.counts:null,obs:c.obs,at:new Date().toISOString()};
+    await put('closings',rec);await audit('Clôture',`${a.name} — ${fdate(c.date)} — théorique ${fmtC(th,a.currency)}, compté ${fmtC(counted,a.currency)}, écart ${fmtC(gap,a.currency)}`,rec.id);
+    S.clo=null;toast('Journée clôturée');render();
+  }catch(e){err.textContent='Échec : '+(e&&e.message||e)}
+}
+
+/* ---------- Rapports ---------- */
+function reportText(kind){
+  const c=S.cur,p=S.period,s=stats(c,p),eq=cashEquation(c,p);const L=[];const f=v=>fmtC(v,c);const line='—'.repeat(46);
+  L.push('CASHPILOT — '+({synthese:'RAPPORT DE SYNTHÈSE DE TRÉSORERIE',journal:'JOURNAL DES OPÉRATIONS',prets:'ÉTAT DES PRÊTS ET CRÉANCES',cloture:'RAPPORT DE CLÔTURE DE CAISSE'}[kind]));
+  L.push(`Période : du ${fdate(p.from)} au ${fdate(p.to)} — Devise : ${c}${S.ws==='demo'?' — ESPACE DE DÉMONSTRATION (données fictives)':''}`);
+  L.push('Établi le '+fdt(nowLocal())+' à partir des seules opérations enregistrées et validées.');L.push(line);
+  if(kind==='synthese'){
+    if(eq.n){L.push('1. ÉGALITÉ DE CONTRÔLE DES CAISSES');L.push(`Solde d'ouverture : ${f(eq.open)}`);if(eq.entrees)L.push(`Entrées : ${f(eq.entrees)}`);if(eq.internesIn)L.push(`Retraits et transferts reçus : ${f(eq.internesIn)}`);
+      L.push(`Total des ressources : ${f(eq.left)}`);L.push(`= Dépôts bancaires ${f(eq.depots)} + Sorties ${f(eq.sorties)} + Manquants ${f(eq.manquants)}${eq.internesOut?' + Transferts sortants '+f(eq.internesOut):''} + Solde de caisse ${f(eq.final)}`);L.push(eq.ok?'Égalité vérifiée.':'ATTENTION : écart de '+f(eq.left-eq.right));L.push(line)}
+    L.push('2. SOLDES AU '+fdate(p.to));for(const a of accs().filter(a=>a.currency===c))L.push(`  ${a.name.padEnd(28)} ${f(balance(a.id,p.to))}`);L.push(`  Trésorerie disponible : ${f(s.total)}`);L.push(line);
+    L.push('3. MOUVEMENTS DE LA PÉRIODE');L.push(`  Entrées : ${f(s.entrees)}`);L.push(`  Dépenses : ${f(s.depenses)}`);L.push(`  Prêts accordés (créances) : ${f(s.prets)}`);L.push(`  Dépôts bancaires (internes) : ${f(s.depots)}`);L.push(`  Manquants : ${f(s.manquants)}`);
+    const m=new Map();for(const t of s.T.filter(t=>bucket(t)==='depense')){const k=OP[t.type].label;m.set(k,(m.get(k)||0n)+BigInt(t.amount))}
+    if(m.size){L.push('  Détail des dépenses :');for(const [k,v] of [...m].sort((a,b)=>b[1]>a[1]?1:-1))L.push(`    - ${k} : ${f(v)}`)}L.push(line);
+    L.push('4. CRÉANCES ET DETTES');L.push(`  Créances en cours : ${f(s.creances)}`);L.push(`  Dettes en cours : ${f(s.dettes)}`);L.push(line);
+    L.push('5. POINTS D\'ATTENTION');const A=alerts(c);if(!A.length)L.push('  Aucune anomalie détectée.');for(const [,x] of A)L.push('  - '+x);
+  }else if(kind==='journal'){
+    for(const t of s.T.sort((a,b)=>(a.date+a.num).localeCompare(b.date+b.num))){const g=OP[t.type].g;L.push(`${t.num} | ${fdt(t.date)} | ${OP[t.type].label} | ${t.label}${t.beneficiary?' ('+t.beneficiary+')':''} | ${g==='in'?'+':g==='out'?'−':''}${fmtC(t.amount,t.currency)}`)}
+    if(!s.T.length)L.push('Aucune opération validée sur la période.');
+  }else if(kind==='prets'){
+    for(const l of loans().filter(l=>l.currency===c)){L.push(`${l.kind==='creance'?'Créance sur':'Dette envers'} ${l.party} — ${l.tx.num} du ${fdate(l.tx.date)}`);L.push(`  Principal ${f(l.principal)} · Remboursé ${f(l.repaid)} · Reste dû ${f(l.rest)}${l.due?' · Échéance '+fdate(l.due):''}`);for(const r of l.reps)L.push(`    - ${fdate(r.date)} : ${f(BigInt(r.amount))} (${r.num})`)}
+    if(!loans().some(l=>l.currency===c))L.push('Aucun prêt ni emprunt enregistré.');
+  }else{
+    const H=S.data.closings.filter(x=>x.ws===WS()&&accById(x.account)?.currency===c&&x.date>=p.from&&x.date<=p.to).sort((a,b)=>a.date.localeCompare(b.date));
+    for(const x of H){L.push(`${fdate(x.date)} — ${accName(x.account)}${x.reopened?' (ROUVERTE : '+x.reopenReason+')':''}`);L.push(`  Théorique ${f(BigInt(x.theoretical))} · Compté ${f(BigInt(x.counted))} · Écart ${f(BigInt(x.gap))}`);if(x.counts)L.push('  Coupures : '+Object.entries(x.counts).filter(([,n])=>+n).map(([v,n])=>n+' × '+v).join(', '));if(x.obs)L.push('  Observations : '+x.obs)}
+    if(!H.length)L.push('Aucune clôture sur la période.');
+  }
+  return L.join('\n');
+}
+function vRapports(){
+  const tabs=[['synthese','Synthèse'],['journal','Journal'],['prets','Prêts et créances'],['cloture','Clôtures']];
+  return `<h1>Rapports financiers</h1><p class="sub">Les rapports sont produits exclusivement à partir des opérations enregistrées et validées : aucun commentaire n'est inventé. Aucun lien public n'est créé.</p>${periodBar()}
+  <div class="tabs2">${tabs.map(([k,l])=>`<button class="btn btn-sm ${S.repTab===k?'on':''}" data-rtab="${k}">${l}</button>`).join('')}</div>
+  <div class="card"><div class="acts" style="justify-content:flex-start;margin:0 0 10px"><button class="btn" id="r-copy">Copier le texte</button><button class="btn" id="r-txt">Télécharger (.txt)</button><button class="btn" id="r-html">Télécharger (.html imprimable)</button><button class="btn" id="r-csv">Journal (.csv)</button><button class="btn" id="r-json">Sauvegarde (.json)</button></div>
+  <pre class="rep" id="rep">${esc(S.mask?'Montants masqués : désactivez « Masquer montants » pour afficher le rapport.':reportText(S.repTab))}</pre></div>`;
+}
+async function download(filename,data,mime){
+  try{const dl=await window.claude?.use?.('downloads');if(!dl){alertBox('Téléchargement indisponible','Le téléchargement n\'est pas disponible dans cette vue. Utilisez « Copier le texte ».');return}
+    try{await dl.save({filename,data:new Blob([data],{type:mime})})}catch(e){if(/data|type|blob/i.test(String(e&&e.message)))await dl.save({filename,data});else throw e}toast('Fichier proposé : '+filename);
+  }catch(e){toast('Téléchargement annulé ou refusé')}
+}
+function csvJournal(){const rows=[['Numéro','Date','Type','Nature','Libellé','Bénéficiaire/Provenance','Source','Destination','Montant','Devise','Montant reçu','Statut','Référence','Motif d\'annulation']];
+  for(const t of txs().sort((a,b)=>(a.date+a.num).localeCompare(b.date+b.num)))rows.push([t.num,fdt(t.date),OP[t.type].label,bucket(t),t.label,t.beneficiary,t.src?accName(t.src):'',t.dst?accName(t.dst):'',fmtC(t.amount).replace(/ /g,''),t.currency,t.dstAmount?fmtC(t.dstAmount).replace(/ /g,''):'',{valide:'Validée',en_attente:'En attente',annule:'Annulée'}[t.status],t.ref,t.cancelReason||'']);
+  return '﻿'+rows.map(r=>r.map(v=>{v=String(v??'');if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(';')).join('\r\n')}
+function htmlReport(kind){return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>CashPilot — rapport</title><style>body{font-family:Inter,Arial,sans-serif;color:#13213f;margin:32px}h1{color:#14234b;border-bottom:3px solid #a8862f;padding-bottom:6px;font-size:20px}pre{white-space:pre-wrap;font-size:13px;line-height:1.5}footer{margin-top:30px;font-size:11px;color:#5d6a85}</style></head><body><h1>CashPilot — Rapport de trésorerie</h1><pre>${esc(reportText(kind))}</pre><footer>Document confidentiel — imprimez ou enregistrez en PDF depuis votre navigateur.</footer></body></html>`}
+
+/* ---------- Historique ---------- */
+function vHist(){
+  const A=S.data.audit.filter(a=>a.ws===WS()).sort((a,b)=>b.at.localeCompare(a.at));const C=txs().filter(t=>t.status==='annule');
+  return `<h1>Historique et archives</h1><p class="sub">Journal d'audit en ajout seul : chaque création, validation, annulation, correction, clôture et réouverture est tracée avec son motif.</p>
+  <div class="card" style="margin-bottom:12px"><h2>Opérations annulées (${C.length})</h2>${C.length?`<table class="stack"><thead><tr><th>N°</th><th>Date</th><th>Libellé</th><th class="r">Montant</th><th>Motif</th></tr></thead><tbody>${C.map(t=>`<tr class="click" data-tx="${t.id}"><td data-l="N°" class="mono">${esc(t.num)}</td><td data-l="Date">${fdt(t.date)}</td><td data-l="Libellé">${esc(t.label)}</td><td data-l="Montant" class="r">${money(t.amount,t.currency)}</td><td data-l="Motif">${esc(t.cancelReason||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucune.</p>'}</div>
+  <div class="card"><h2>Journal d'audit</h2>${A.length?`<table class="stack"><thead><tr><th>Date</th><th>Action</th><th>Détail</th></tr></thead><tbody>${A.slice(0,400).map(a=>`<tr><td data-l="Date">${fdt(a.at.slice(0,16))}</td><td data-l="Action"><b>${esc(a.action)}</b></td><td data-l="Détail">${S.mask?'••••':esc(a.detail)}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucun événement.</p>'}</div>`;
+}
+
+/* ---------- Paramètres ---------- */
+function vParams(){
+  const A=allAccs();const e=S.accEdit;
+  return `<h1>Paramètres</h1><p class="sub">Comptes, soldes d'ouverture et espace de travail. Données enregistrées dans votre espace privé (non visible des autres personnes, même si la page est partagée).</p>
+  <div class="grid two"><div class="card"><h2>${e?'Modifier le compte':'Nouveau compte'}</h2><form id="accf" class="form" style="grid-template-columns:1fr 1fr">
+   <div><label for="a-kind">Type</label><select id="a-kind" ${e?'disabled':''}><option value="cash" ${e?.kind==='cash'?'selected':''}>Caisse</option><option value="bank" ${e?.kind==='bank'?'selected':''}>Compte bancaire</option></select></div>
+   <div><label for="a-cur">Devise</label><select id="a-cur" ${e&&hasTx(e.id)?'disabled':''}>${CURS.map(c=>`<option ${c===(e?.currency||'USD')?'selected':''}>${c}</option>`).join('')}</select></div>
+   <div class="full"><label for="a-bank">Banque (comptes bancaires)</label><select id="a-bank"><option value="">—</option>${BANKS.map(b=>`<option ${b===e?.bank?'selected':''}>${b}</option>`).join('')}</select></div>
+   <div class="full"><label for="a-name">Nom du compte *</label><input id="a-name" value="${esc(e?.name||'')}" placeholder="ex. Caisse principale USD"></div>
+   <div class="full"><label for="a-num">N° de compte (affiché masqué)</label><input id="a-num" value="${esc(e?.number||'')}" placeholder="•••• 1234"></div>
+   <div><label for="a-open">Solde d'ouverture *</label><input id="a-open" inputmode="decimal" value="${e?esc(fmtC(e.opening).replace(/ /g,'')):'0'}" ${e&&hasTx(e.id)?'disabled':''}></div>
+   <div><label for="a-odate">Date d'ouverture *</label><input type="date" id="a-odate" value="${esc(e?.openingDate||TODAY)}" ${e&&hasTx(e.id)?'disabled':''}></div>
+   <label class="full" style="display:flex;gap:8px;align-items:center;font-weight:500;color:var(--text)"><input type="checkbox" id="a-tracked" style="width:22px;min-height:22px" ${e?.tracked===false?'':'checked'}> Compte suivi (inclus dans la trésorerie disponible)</label>
+   ${e&&hasTx(e.id)?'<p class="full" style="font-size:13px;color:var(--muted);margin:0">Ce compte a des opérations : la devise et le solde d\'ouverture sont verrouillés.</p>':''}
+   <div class="full" id="aerr" style="color:var(--red);font-weight:600"></div>
+   <div class="full acts" style="justify-content:flex-start;margin:0"><button class="btn btn-primary" type="submit">${e?'Enregistrer':'Créer le compte'}</button>${e?'<button class="btn" type="button" id="a-cancel">Annuler</button>':''}</div></form></div>
+  <div class="card"><h2>Comptes (${A.length})</h2>${A.length?A.map(a=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)"><span>${esc(a.name)} <small style="color:var(--muted)">${a.kind==='cash'?'Caisse':'Banque'} · ${a.currency}${a.archived?' · archivé':''}</small></span><span style="display:flex;gap:6px"><button class="btn btn-sm" data-accedit="${a.id}">Modifier</button><button class="btn btn-sm" data-accarch="${a.id}">${a.archived?'Réactiver':'Archiver'}</button></span></div>`).join(''):'<p class="empty">Aucun compte.</p>'}</div></div>
+  <div class="card" style="margin-top:12px"><h2>Espace de démonstration</h2><p style="margin-top:0;color:var(--muted)">Le scénario de test (15 et 16 décembre 2026) est isolé dans l'espace « Démonstration ». Vous pouvez le réinitialiser ; l'espace réel n'est jamais touché et aucune opération réelle ne peut être supprimée.</p>
+   <div class="row" style="flex-wrap:wrap"><button class="btn" id="todemo2">Ouvrir la démonstration</button>${S.ws==='demo'?'<button class="btn btn-danger" id="demoreset">Réinitialiser la démonstration</button>':''}</div></div>
+  <div class="card" style="margin-top:12px"><h2>Confidentialité</h2><p style="margin:0;color:var(--muted)">Aucune donnée n'est envoyée à un service d'intelligence artificielle. Les rapports ne sont jamais publiés par lien public : ils sont copiés ou téléchargés à votre demande. Le bouton « Masquer montants » cache tous les montants à l'écran.</p></div>`;
+}
+const hasTx=id=>S.data.tx.some(t=>t.src===id||t.dst===id);
+async function saveAcc(ev){
+  ev.preventDefault();const e=S.accEdit,err=$('#aerr');const kind=e?e.kind:$('#a-kind').value;const name=$('#a-name').value.trim();
+  const locked=e&&hasTx(e.id);const opening=locked?BigInt(e.opening):parseAmt($('#a-open').value);const od=locked?e.openingDate:$('#a-odate').value;
+  if(!name){err.textContent='Le nom est obligatoire.';return}if(opening===null){err.textContent='Solde d\'ouverture invalide.';return}if(!od){err.textContent='Date d\'ouverture obligatoire.';return}
+  if(allAccs().some(a=>a.name.toLowerCase()===name.toLowerCase()&&a.id!==e?.id)){err.textContent='Un compte porte déjà ce nom.';return}
+  const a={...(e||{id:uid(),ws:WS(),createdAt:new Date().toISOString()}),kind,name,currency:locked?e.currency:$('#a-cur').value,bank:$('#a-bank').value||null,number:$('#a-num').value.trim(),opening:opening.toString(),openingDate:od,tracked:$('#a-tracked').checked};
+  await put('accounts',a);await audit(e?'Modification de compte':'Création de compte',`${name} — ouverture ${fmtC(opening,a.currency)} au ${fdate(od)}${e&&!locked&&e.opening!==a.opening?' (avant : '+fmtC(e.opening,e.currency)+')':''}`,a.id);
+  S.accEdit=null;toast('Compte enregistré');render();
+}
+async function createStd(){
+  if(!canWrite())return;const list=[['cash','Caisse principale USD','USD',null],['cash','Caisse CDF','CDF',null],...BANKS.map(b=>['bank',b+' — compte USD','USD',b])];
+  for(const [kind,name,currency,bank] of list)if(!allAccs().some(a=>a.name===name))await put('accounts',{id:uid(),ws:WS(),kind,name,currency,bank,number:'',opening:'0',openingDate:TODAY,tracked:true,createdAt:new Date().toISOString()});
+  await audit('Création de compte','Comptes standard créés (2 caisses, 6 banques) avec ouverture à 0');toast('Comptes créés');S.view='params';render();
+}
+
+/* ---------- Scénario de démonstration ---------- */
+async function seedDemo(){
+  if(S.ws!=='demo')return;if(S.store==='pending'){toast('Patientez : chargement des données en cours');return}
+  if(allAccs().length){toast('La démonstration est déjà chargée');return}
+  const btn=$('#seed');if(btn){btn.disabled=true;btn.textContent='Chargement…'}
+  const ac=(kind,name,cur,opening,bank)=>({id:uid(),ws:'demo',kind,name,currency:cur,bank:bank||null,number:'•••• 0000',opening:String(opening*100),openingDate:'2026-12-15',tracked:true,createdAt:new Date().toISOString()});
+  const cash=ac('cash','Caisse principale USD','USD',356000),cdf=ac('cash','Caisse CDF','CDF',0);const banks=Object.fromEntries(BANKS.map(b=>[b,ac('bank',b+' — compte USD','USD',0,b)]));
+  for(const a of [cash,cdf,...Object.values(banks)])await put('accounts',a);
+  let n=0;const mk=(date,type,amt,label,x={})=>{n++;const g=OP[type].g;return {id:uid(),ws:'demo',num:'TRX-2026-'+String(n).padStart(6,'0'),type,date,amount:String(amt*100),currency:'USD',src:g!=='in'?cash.id:null,dst:g==='in'?cash.id:null,dstAmount:null,rate:null,label,beneficiary:'',method:'Espèces',ref:'',status:'valide',due:null,loanId:null,obs:'',createdAt:new Date().toISOString(),...x}};
+  const d15=[['depot_bancaire',100000,'Dépôt TMB',{dst:banks['TMB'].id,method:'Bordereau de versement'}],['depot_bancaire',50000,'Dépôt BGFI',{dst:banks['BGFI Bank'].id,method:'Bordereau de versement'}],['depot_bancaire',50000,'Dépôt Equity',{dst:banks['Equity BCDC'].id,method:'Bordereau de versement'}],['depot_bancaire',120000,'Dépôt UBA',{dst:banks['UBA'].id,method:'Bordereau de versement'}],
+   ['manquant',6200,'Manquant validé à justifier',{obs:'Manquant constaté et validé, en attente de justification'}],['frais_scolaires',520,'Université',{beneficiary:'Université'}],['frais_protocolaires',300,'Service protocolaire',{beneficiary:'Service protocolaire'}],['depense_personnelle',300,'Assistance',{beneficiary:'Assistance'}],['transfert_tiers',1200,'Transfert à un tiers',{beneficiary:'Tiers bénéficiaire'}],
+   ['pret_accorde',5000,'Prêt accordé',{beneficiary:'Débiteur (démo)',due:'2027-01-15'}],['remboursement_effectue',2800,'Remboursement effectué',{beneficiary:'Créancier (démo)'}],['don',500,'Don bénéficiaire 1',{beneficiary:'Bénéficiaire 1'}],['don',500,'Don bénéficiaire 2',{beneficiary:'Bénéficiaire 2'}],['don',200,'Don au nettoyeur',{beneficiary:'Nettoyeur'}],
+   ['ration',500,'Complément de ration',{beneficiary:'Ménage'}],['contribution',9000,'Contribution',{beneficiary:'Contribution'}],['courses_maison',180,'Courses pour la maison',{beneficiary:'Supermarché'}]];
+  const T=d15.map(([ty,a,l,x],i)=>mk(`2026-12-15T${String(8+Math.floor(i/2)).padStart(2,'0')}:${i%2?'30':'00'}`,ty,a,l,x));
+  for(const t of T)await put('tx',t);
+  await put('closings',{id:uid(),ws:'demo',account:cash.id,date:'2026-12-15',theoretical:'880000',counted:'880000',gap:'0',treatment:'conforme',mode:'coupures',counts:{100:'80',50:'14',20:'5'},obs:'Clôture du scénario de test : solde physique conforme (8 800 USD).',at:new Date().toISOString()});
+  const d16=[mk('2026-12-16T09:00','reception_fonds',8000,'Première entrée',{beneficiary:'Provenance des fonds'}),mk('2026-12-16T09:30','reception_fonds',10000,'Deuxième entrée',{beneficiary:'Provenance des fonds'}),mk('2026-12-16T11:00','abonnements',1500,'Abonnement de Musandji',{beneficiary:'Musandji'}),mk('2026-12-16T12:00','frais_medicaux',500,'Assistance médicale',{beneficiary:'Assistance médicale'})];
+  for(const t of d16)await put('tx',t);
+  await audit('Démonstration','Scénario de test des 15 et 16 décembre 2026 chargé (21 opérations, 1 clôture)');
+  S.period={from:'2026-12-15',to:'2026-12-16'};S.cur='USD';toast('Scénario de démonstration chargé');render();
+}
+async function resetDemo(){confirmBox('Réinitialiser la démonstration','Toutes les données de l\'espace « Démonstration » seront effacées. L\'espace réel n\'est pas concerné.','Réinitialiser',async()=>{
+  for(const col of ['tx','closings','audit','accounts'])for(const x of S.data[col].filter(x=>x.ws==='demo'))await del(col,x.id);S.period={from:'',to:''};toast('Démonstration réinitialisée');render()})}
+
+/* ============ Modales ============ */
+function modal(html){$('#modal').innerHTML=`<div class="modal-bg" role="dialog" aria-modal="true"><div class="modal">${html}</div></div>`;$('#modal').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);$('.modal-bg').onclick=e=>{if(e.target.classList.contains('modal-bg'))closeModal()};const f=$('.modal input,.modal button');if(f)f.focus()}
+function closeModal(){$('#modal').innerHTML='';if(typing){typing=false;render()}}
+function confirmBox(title,msg,ok,fn){modal(`<h2>${esc(title)}</h2><p>${esc(msg)}</p><div class="acts"><button class="btn" data-close>Annuler</button><button class="btn btn-primary" id="m-ok">${esc(ok)}</button></div>`);$('#m-ok').onclick=async()=>{closeModal();await fn()}}
+function alertBox(title,msg){modal(`<h2>${esc(title)}</h2><p style="white-space:pre-line">${esc(msg)}</p><div class="acts"><button class="btn btn-primary" data-close>Compris</button></div>`)}
+function reasonBox(title,msg,fn){modal(`<h2>${esc(title)}</h2><p>${esc(msg)}</p><label for="m-r">Motif *</label><input id="m-r"><div id="m-e" style="color:var(--red);font-weight:600;margin-top:6px"></div><div class="acts"><button class="btn" data-close>Retour</button><button class="btn btn-primary" id="m-ok">Confirmer</button></div>`);
+  $('#m-r').focus();$('#m-ok').onclick=async()=>{const r=$('#m-r').value.trim();if(r.length<3){$('#m-e').textContent='Le motif est obligatoire (3 caractères au moins).';return}closeModal();try{await fn(r)}catch(e){alertBox('Échec',String(e&&e.message||e))}}}
+
+/* ============ Événements ============ */
+function go(v){S.view=v;window.scrollTo(0,0);render()}
+function bindView(){
+  const q=s=>main.querySelectorAll(s);
+  q('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+  q('[data-jf]').forEach(b=>b.onclick=()=>{const f=JSON.parse(b.dataset.jf);if(f.go)return go(f.go);S.jf={...f,cur:S.cur,from:S.period.from,to:S.period.to};if(f.acc)S.jf={acc:f.acc};go('journal')});
+  q('[data-tx]').forEach(r=>r.onclick=()=>txModal(r.dataset.tx));
+  const pf=$('#pf');if(pf){const upd=()=>{S.period={from:$('#pf').value,to:$('#pt').value};S.cur=$('#cur').value;render()};pf.onchange=upd;$('#pt').onchange=upd;$('#cur').onchange=upd;
+    q('[data-per]').forEach(b=>b.onclick=()=>{const k=b.dataset.per;S.period=k==='today'?{from:TODAY,to:TODAY}:k==='month'?{from:TODAY.slice(0,8)+'01',to:TODAY}:defaultPeriod();render()})}
+  const on=(s,ev,f)=>{const e=$(s);if(e)e[ev]=f};
+  on('#seed','onclick',seedDemo);on('#stdacc','onclick',createStd);on('#todemo','onclick',()=>switchWs('demo'));on('#todemo2','onclick',()=>switchWs('demo'));on('#demoreset','onclick',resetDemo);
+  if(S.view==='new'&&$('#opf')){
+    on('#opf','onsubmit',e=>{e.preventDefault();if(!canWrite()){toast('Stockage indisponible');return}saveOp(false)});
+    on('#f-type','onchange',()=>{readDraft();S.draft.loanId='';render()});on('#f-cur','onchange',()=>{readDraft();render()});
+    on('#freset','onclick',()=>{S.draft=null;S.editOf=null;render()});
+    const fxp=()=>{const p=$('#fxprev');if(!p)return;const a=parseAmt($('#f-amount').value),r=$('#f-rate').value;const v=a!==null&&r?mulRate(a,r):null;const dst=accById($('#f-dst')?.value);p.textContent=v!==null?'Montant crédité : '+fmtC(v,dst?.currency||''):''};
+    on('#f-rate','oninput',fxp);on('#f-amount','oninput',fxp);on('#f-dst','onchange',fxp);
+  }
+  if(S.view==='journal'){const upd=()=>{S.jf={...S.jf,q:$('#j-q').value,b:$('#j-b').value,acc:$('#j-acc').value,status:$('#j-st').value,from:$('#j-from').value,to:$('#j-to').value};delete S.jf.type;delete S.jf.acckind;render();const i=$('#j-q');if(document.activeElement!==i&&S._jq){i.focus();i.setSelectionRange(i.value.length,i.value.length)}};
+    ['#j-b','#j-acc','#j-st','#j-from','#j-to'].forEach(s=>on(s,'onchange',upd));let tm;on('#j-q','oninput',()=>{clearTimeout(tm);tm=setTimeout(()=>{S._jq=true;upd();S._jq=false},350)});
+    on('#j-clear','onclick',()=>{S.jf={};render()});on('#j-csv','onclick',()=>download('cashpilot-journal-'+TODAY+'.csv',csvJournal(),'text/csv'))}
+  if(S.view==='prets'){q('[data-repay]').forEach(b=>b.onclick=()=>{const l=loans().find(x=>x.tx.id===b.dataset.repay);S.editOf=null;S.draft={type:b.dataset.rt,date:nowLocal(),amount:'',currency:l.currency,src:'',dst:'',label:'Remboursement — '+l.party,beneficiary:l.party,method:'Espèces',ref:'',status:'valide',rate:'',due:'',loanId:l.tx.id,obs:''};go('new')});
+    q('[data-newtype]').forEach(b=>b.onclick=()=>{S.editOf=null;S.draft={type:b.dataset.newtype,date:nowLocal(),amount:'',currency:'USD',src:'',dst:'',label:'',beneficiary:'',method:'Espèces',ref:'',status:'valide',rate:'',due:'',loanId:'',obs:''};go('new')})}
+  if(S.view==='cloture'&&$('#c-acc')){on('#c-acc','onchange',()=>{cloRead();S.clo.counts={};S.clo.total='';render()});on('#c-date','onchange',()=>{cloRead();render()});
+    q('[data-cmode]').forEach(b=>b.onclick=()=>{cloRead();S.clo.mode=b.dataset.cmode;render()});q('[data-den]').forEach(i=>i.oninput=cloLive);on('#c-total','oninput',cloLive);on('#c-save','onclick',cloSave);
+    q('[data-reopen]').forEach(b=>b.onclick=()=>{const x=S.data.closings.find(c=>c.id===b.dataset.reopen);reasonBox('Rouvrir la journée du '+fdate(x.date),'La clôture reste dans l\'historique, marquée « rouverte ».',async r=>{await put('closings',{...x,reopened:true,reopenReason:r,reopenedAt:new Date().toISOString()});await audit('Réouverture',`${accName(x.account)} — ${fdate(x.date)}. Motif : ${r}`,x.id);toast('Journée rouverte')})})}
+  if(S.view==='rapports'){q('[data-rtab]').forEach(b=>b.onclick=()=>{S.repTab=b.dataset.rtab;render()});
+    on('#r-copy','onclick',async()=>{const t=reportText(S.repTab);try{await navigator.clipboard.writeText(t);toast('Texte copié')}catch{const r=document.createRange();r.selectNodeContents($('#rep'));const s=getSelection();s.removeAllRanges();s.addRange(r);toast('Texte sélectionné : copiez avec Ctrl+C')}});
+    on('#r-txt','onclick',()=>download(`cashpilot-${S.repTab}-${TODAY}.txt`,reportText(S.repTab),'text/plain'));
+    on('#r-html','onclick',()=>download(`cashpilot-${S.repTab}-${TODAY}.html`,htmlReport(S.repTab),'text/html'));
+    on('#r-csv','onclick',()=>download('cashpilot-journal-'+TODAY+'.csv',csvJournal(),'text/csv'));
+    on('#r-json','onclick',()=>download('cashpilot-sauvegarde-'+S.ws+'-'+TODAY+'.json',JSON.stringify({app:'CashPilot',version:1,espace:S.ws,exportedAt:new Date().toISOString(),accounts:allAccs(),tx:txs(),closings:S.data.closings.filter(x=>x.ws===WS()),audit:S.data.audit.filter(x=>x.ws===WS())},null,2),'application/json'))}
+  if(S.view==='params'){on('#accf','onsubmit',saveAcc);on('#a-cancel','onclick',()=>{S.accEdit=null;render()});
+    q('[data-accedit]').forEach(b=>b.onclick=()=>{S.accEdit=accById(b.dataset.accedit);render()});
+    q('[data-accarch]').forEach(b=>b.onclick=async()=>{const a=accById(b.dataset.accarch);if(!a.archived&&balance(a.id)!==0n){alertBox('Archivage impossible','Le solde doit être nul pour archiver un compte.');return}await put('accounts',{...a,archived:!a.archived});await audit(a.archived?'Réactivation de compte':'Archivage de compte',a.name,a.id);render()})}
+}
+function switchWs(w){S.ws=w;S.period={from:'',to:''};S.jf={};S.draft=null;S.editOf=null;S.clo=null;S.accEdit=null;if(w==='demo'&&!allAccs().length)S.view='dash';render()}
+$('#nav').onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;if(b.dataset.v==='new'&&S.view!=='new'){S.editOf=null}go(b.dataset.v)};
+$('#ws').onchange=e=>switchWs(e.target.value);
+const newOp=()=>{S.editOf=null;S.draft=null;go('new')};$('#newop').onclick=newOp;$('#fab').onclick=newOp;
+$('#mask').onclick=()=>{S.mask=!S.mask;$('#mask').textContent=S.mask?'Afficher montants':'Masquer montants';$('#mask').setAttribute('aria-pressed',S.mask);render()};
+$('#theme').onclick=()=>{const r=document.documentElement;const cur=r.dataset.theme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');r.dataset.theme=cur==='dark'?'light':'dark';try{localStorage.setItem('cp-theme',r.dataset.theme)}catch{}};
+try{const t=localStorage.getItem('cp-theme');if(t)document.documentElement.dataset.theme=t}catch{}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#modal').innerHTML)closeModal()});
+document.addEventListener('focusout',()=>{if(typing)setTimeout(()=>{if(typing&&!(main.contains(document.activeElement)&&/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))){typing=false;/* données arrivées pendant la saisie : on ne reconstruit pas le formulaire */}},0)});
+render();initStore();
+</script>
+</body>
+</html>
